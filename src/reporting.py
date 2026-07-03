@@ -26,6 +26,7 @@ def write_report(
     feature_family_walk_forward_summary: pd.DataFrame | None = None,
     cost_sensitivity: pd.DataFrame | None = None,
     rebalance_frequency_sensitivity: pd.DataFrame | None = None,
+    monthly_rebalance_robustness: pd.DataFrame | None = None,
 ) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -112,6 +113,15 @@ def write_report(
         _markdown_table_or_note(
             rebalance_frequency_sensitivity,
             "Rebalance-frequency sensitivity was not generated.",
+        ),
+        "",
+        "## Monthly rebalance robustness",
+        "",
+        "Stage 7A found that monthly rebalancing looked strongest after costs. This section checks whether that result survives across full-sample, calendar-year, and split-half subperiods. If only the full sample is strong but subperiods are unstable, the result should be treated cautiously. If multiple subperiods remain positive after 10 bps, the monthly implementation is more credible.",
+        "",
+        _markdown_table_or_note(
+            monthly_rebalance_robustness,
+            "Monthly rebalance robustness was not generated.",
         ),
         "",
         "## Market-neutral backtest",
