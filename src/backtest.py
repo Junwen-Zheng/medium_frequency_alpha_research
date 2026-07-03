@@ -416,6 +416,128 @@ def backtest_rebalance_frequency_sensitivity(
     return result[preferred_columns + remaining_columns]
 
 
+
+def _monthly_robustness_periods(
+    dates: pd.DatetimeIndex,
+    min_period_days: int = 30,
+) -> list[tuple[str, str, pd.DatetimeIndex]]:
+    unique_dates = pd.DatetimeIndex(sorted(pd.unique(dates)), name="date")
+    periods: list[tuple[str, str, pd.DatetimeIndex]] = []
+
+    if len(unique_dates) == 0:
+        return periods
+
+    periods.append(("full_sample", "full_sample", unique_dates))
+
+    for year in sorted(unique_dates.year.unique()):
+        year_dates = unique_dates[unique_dates.year == year]
+        if len(year_dates) >= min_period_days:
+            periods.append(("calendar_year", str(year), year_dates))
+
+    if len(unique_dates) >= 2 * min_period_days:
+        midpoint = len(unique_dates) // 2
+        first_half = unique_dates[:midpoint]
+        second_half = unique_dates[midpoint:]
+
+        if len(first_half) >= min_period_days:
+            periods.append(("split_half", "first_half", first_half))
+
+        if len(second_half) >= min_period_days:
+            periods.append(("split_half", "second_half", second_half))
+
+    return periods
+
+
+def backtest_monthly_rebalance_robustness(
+    scores: pd.Series,
+    ohlcv: pd.DataFrame,
+    long_q: float,
+    short_q: float,
+    cost_bps_grid: list[float] | tuple[float, ...],
+    min_period_days: int = 30,
+) -> pd.DataFrame:
+    """Evaluate monthly-rebalanced portfolio robustness across subperiods.
+
+    Stage 7A found that monthly rebalancing reduced turnover and improved
+    after-cost results. This diagnostic tests whether that result is stable
+    across calendar years and split-half subperiods instead of relying only on
+    one full-sample result.
+    """
+    daily_by_cost, _ = backtest_cost_sensitivity(
+        scores,
+        ohlcv,
+        long_q=long_q,
+        short_q=short_q,
+        cost_bps_grid=cost_bps_grid,
+        rebalance_frequency="ME",
+    )
+
+    requested_columns = [
+        "period_type",
+        "period",
+        "cost_bps",
+        "num_days",
+        "annualized_return",
+        "annualized_volatility",
+        "sharpe",
+        "max_drawdown",
+        "hit_rate",
+        "average_daily_turnover",
+        "average_daily_gross_return",
+        "average_daily_net_return",
+        "average_daily_cost",
+        "total_cost_drag",
+    ]
+
+    if daily_by_cost.empty:
+        return pd.DataFrame(columns=requested_columns)
+
+    all_dates = pd.DatetimeIndex(
+        daily_by_cost.index.get_level_values("date").unique(),
+        name="date",
+    )
+    periods = _monthly_robustness_periods(
+        all_dates,
+        min_period_days=min_period_days,
+    )
+
+    rows = []
+
+    for period_type, period, period_dates in periods:
+        for cost_bps in daily_by_cost.index.get_level_values("cost_bps").unique():
+            daily = daily_by_cost.xs(cost_bps, level="cost_bps")
+            period_index = daily.index.intersection(period_dates)
+            sliced = daily.loc[period_index].copy()
+
+            if sliced.empty:
+                continue
+
+            metrics = performance_metrics(
+                sliced["net_return"],
+                sliced["turnover"],
+                gross_returns=sliced["gross_return"],
+                costs=sliced["trading_cost"],
+            )
+
+            if not metrics:
+                continue
+
+            row = {
+                "period_type": period_type,
+                "period": period,
+                "cost_bps": float(cost_bps),
+                "num_days": int(len(sliced)),
+            }
+            row.update(metrics)
+            rows.append(row)
+
+    if not rows:
+        return pd.DataFrame(columns=requested_columns)
+
+    result = pd.DataFrame(rows)
+
+    return result[requested_columns]
+
 def backtest_long_short(
     scores: pd.Series,
     ohlcv: pd.DataFrame,

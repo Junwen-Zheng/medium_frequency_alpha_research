@@ -224,3 +224,12 @@ Stage 6 showed that the selected signal is materially sensitive to transaction c
 The workflow now compares daily, weekly, biweekly, and monthly rebalancing across the same transaction-cost grid of 0, 5, 10, and 25 basis points. It writes the diagnostic table to `outputs/rebalance_frequency_sensitivity.csv`.
 
 The key research question is whether the alpha is mainly failing because the signal is weak, or because the daily/weekly implementation trades too much. If slower rebalancing improves net Sharpe at realistic costs, the next step should focus on implementation discipline and turnover control. If slower rebalancing still fails at 10 basis points or worse, the next priority should be signal-quality improvement before adding model complexity.
+
+
+## Stage 7B: Monthly Rebalance Robustness Diagnostics
+
+Stage 7A found that monthly rebalancing sharply reduced turnover and preserved after-cost performance better than daily, weekly, or biweekly implementation. Stage 7B does not add model complexity. It keeps the selected signal fixed and tests whether the monthly result is robust across subperiods.
+
+The workflow now writes `outputs/monthly_rebalance_robustness.csv`, covering the full sample, calendar-year slices when enough observations exist, and first-half / second-half splits across the same 0, 5, 10, and 25 bps transaction-cost grid.
+
+This diagnostic is important because a strong full-sample monthly result may still be sample-specific. If multiple subperiods remain positive after 10 bps, the monthly implementation becomes more credible. If performance is concentrated in only one subperiod, the next priority should be signal-quality improvement before adding model complexity. If monthly robustness is stable, the next stage should benchmark the monthly signal against simpler baselines and exposure diagnostics.

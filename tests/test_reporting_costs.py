@@ -77,3 +77,44 @@ def test_generated_report_includes_rebalance_frequency_sensitivity(tmp_path):
     assert "rebalance_frequency" in text
     assert "weekly" in text
     assert "net_sharpe" in text
+
+
+def test_generated_report_includes_monthly_rebalance_robustness(tmp_path):
+    report_path = tmp_path / "generated_monthly_robustness.md"
+
+    monthly_rebalance_robustness = pd.DataFrame(
+        [
+            {
+                "period_type": "full_sample",
+                "period": "full_sample",
+                "cost_bps": 10.0,
+                "sharpe": 0.8,
+                "average_daily_turnover": 0.1,
+            },
+            {
+                "period_type": "split_half",
+                "period": "first_half",
+                "cost_bps": 10.0,
+                "sharpe": 0.5,
+                "average_daily_turnover": 0.1,
+            },
+        ]
+    )
+
+    write_report(
+        report_path,
+        title="Toy Report",
+        data_quality={},
+        validation_summaries={},
+        test_summaries={},
+        backtest_metrics={"selected_model": "mock"},
+        decay_table=pd.DataFrame(),
+        monthly_rebalance_robustness=monthly_rebalance_robustness,
+    )
+
+    text = report_path.read_text()
+
+    assert "## Monthly rebalance robustness" in text
+    assert "full_sample" in text
+    assert "first_half" in text
+    assert "average_daily_turnover" in text
