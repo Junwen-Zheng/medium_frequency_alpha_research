@@ -233,3 +233,14 @@ Stage 7A found that monthly rebalancing sharply reduced turnover and preserved a
 The workflow now writes `outputs/monthly_rebalance_robustness.csv`, covering the full sample, calendar-year slices when enough observations exist, and first-half / second-half splits across the same 0, 5, 10, and 25 bps transaction-cost grid.
 
 This diagnostic is important because a strong full-sample monthly result may still be sample-specific. If multiple subperiods remain positive after 10 bps, the monthly implementation becomes more credible. If performance is concentrated in only one subperiod, the next priority should be signal-quality improvement before adding model complexity. If monthly robustness is stable, the next stage should benchmark the monthly signal against simpler baselines and exposure diagnostics.
+
+
+## Stage 7C: Exposure and Baseline Diagnostics
+
+Stage 7A found that monthly trading reduced transaction-cost drag. Stage 7B showed that monthly performance remained positive after costs, but the result was uneven across subperiods. Stage 7C tests whether the monthly result is genuine signal evidence or mostly exposure / baseline behavior.
+
+The workflow now writes `outputs/monthly_exposure_diagnostics.csv`, `outputs/monthly_ticker_exposure.csv`, `outputs/monthly_group_exposure.csv`, and `outputs/monthly_baseline_comparison.csv`.
+
+This stage does not add model complexity. It checks whether the selected monthly strategy is mostly explained by broad market exposure, ticker concentration, mega-cap / technology concentration, long-leg versus short-leg asymmetry, or simple 20-day momentum / reversal baselines.
+
+If the selected monthly model beats the simple baselines after costs and has controlled exposure, the next stage should proceed to cleaner factor / exposure tests or a larger universe. If simple baselines explain the result, the priority should be improving hypothesis quality before adding ML complexity. If ticker or group exposure dominates, the next step should be expanding the universe or testing neutralized exposures.

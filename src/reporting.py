@@ -27,6 +27,10 @@ def write_report(
     cost_sensitivity: pd.DataFrame | None = None,
     rebalance_frequency_sensitivity: pd.DataFrame | None = None,
     monthly_rebalance_robustness: pd.DataFrame | None = None,
+    monthly_exposure_diagnostics: pd.DataFrame | None = None,
+    monthly_ticker_exposure: pd.DataFrame | None = None,
+    monthly_group_exposure: pd.DataFrame | None = None,
+    monthly_baseline_comparison: pd.DataFrame | None = None,
 ) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -122,6 +126,38 @@ def write_report(
         _markdown_table_or_note(
             monthly_rebalance_robustness,
             "Monthly rebalance robustness was not generated.",
+        ),
+        "",
+        "## Stage 7C: Exposure and baseline diagnostics",
+        "",
+        "Stage 7C does not add model complexity. It checks whether the monthly result is driven by market beta, ticker concentration, mega-cap/tech concentration, or simple baseline effects. If the selected monthly model does not beat simple 20-day momentum or reversal baselines after costs, the alpha claim should be treated cautiously. If beta or correlation to universe equal-weight is high, the result may be partly market exposure rather than cross-sectional alpha. If ticker or group concentration is high, the result may be universe-concentration sensitive. The group table is a coarse exposure proxy, not a full sector model.",
+        "",
+        "### Monthly exposure diagnostics",
+        "",
+        _markdown_table_or_note(
+            monthly_exposure_diagnostics,
+            "Monthly exposure diagnostics were not generated.",
+        ),
+        "",
+        "### Monthly ticker exposure",
+        "",
+        _markdown_table_or_note(
+            monthly_ticker_exposure,
+            "Monthly ticker exposure was not generated.",
+        ),
+        "",
+        "### Monthly group exposure",
+        "",
+        _markdown_table_or_note(
+            monthly_group_exposure,
+            "Monthly group exposure was not generated.",
+        ),
+        "",
+        "### Monthly baseline comparison",
+        "",
+        _markdown_table_or_note(
+            monthly_baseline_comparison,
+            "Monthly baseline comparison was not generated.",
         ),
         "",
         "## Market-neutral backtest",

@@ -118,3 +118,63 @@ def test_generated_report_includes_monthly_rebalance_robustness(tmp_path):
     assert "full_sample" in text
     assert "first_half" in text
     assert "average_daily_turnover" in text
+
+
+def test_generated_report_includes_stage7c_exposure_baseline_diagnostics(tmp_path):
+    report_path = tmp_path / "generated_stage7c.md"
+
+    monthly_exposure_diagnostics = pd.DataFrame(
+        [
+            {
+                "cost_bps": 10.0,
+                "strategy_sharpe": 0.8,
+                "beta_to_universe_equal_weight": 0.2,
+            }
+        ]
+    )
+    monthly_ticker_exposure = pd.DataFrame(
+        [
+            {
+                "ticker": "AAPL",
+                "average_abs_weight": 0.1,
+            }
+        ]
+    )
+    monthly_group_exposure = pd.DataFrame(
+        [
+            {
+                "group": "mega_cap_tech",
+                "average_abs_weight": 0.3,
+            }
+        ]
+    )
+    monthly_baseline_comparison = pd.DataFrame(
+        [
+            {
+                "strategy": "selected_model_monthly",
+                "cost_bps": 10.0,
+                "sharpe": 0.8,
+            }
+        ]
+    )
+
+    write_report(
+        report_path,
+        title="Toy Report",
+        data_quality={},
+        validation_summaries={},
+        test_summaries={},
+        backtest_metrics={"selected_model": "mock"},
+        decay_table=pd.DataFrame(),
+        monthly_exposure_diagnostics=monthly_exposure_diagnostics,
+        monthly_ticker_exposure=monthly_ticker_exposure,
+        monthly_group_exposure=monthly_group_exposure,
+        monthly_baseline_comparison=monthly_baseline_comparison,
+    )
+
+    text = report_path.read_text()
+
+    assert "## Stage 7C: Exposure and baseline diagnostics" in text
+    assert "mega_cap_tech" in text
+    assert "selected_model_monthly" in text
+    assert "beta_to_universe_equal_weight" in text
