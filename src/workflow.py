@@ -15,6 +15,7 @@ from .evaluation import daily_rank_ic, summarize_ic, signal_decay, compare_featu
 from .walk_forward import run_walk_forward_validation, summarize_walk_forward_results, run_feature_family_walk_forward, summarize_feature_family_walk_forward_results
 from .backtest import backtest_cost_sensitivity, backtest_rebalance_frequency_sensitivity, backtest_monthly_rebalance_robustness
 from .reporting import write_report
+from .exposure import run_monthly_exposure_and_baseline_diagnostics
 
 
 @dataclass
@@ -270,6 +271,21 @@ class ResearchWorkflow:
                     index=False,
                 )
 
+            stage7c_outputs = run_monthly_exposure_and_baseline_diagnostics(
+                best_score,
+                ohlcv,
+                long_q=cfg["research"].get("long_quantile", 0.8),
+                short_q=cfg["research"].get("short_quantile", 0.2),
+                cost_bps_grid=cost_grid,
+            )
+
+            for output_name, output_frame in stage7c_outputs.items():
+                if not output_frame.empty:
+                    output_frame.to_csv(
+                        self.outputs / f"{output_name}.csv",
+                        index=False,
+                    )
+
             base_cost_bps = float(cfg["research"].get("transaction_cost_bps", 5))
 
             if not cost_summary.empty:
@@ -293,11 +309,17 @@ class ResearchWorkflow:
             bt_metrics["cost_bps_grid"] = [float(x) for x in cost_grid]
             bt_metrics[
                 "note"
-            ] = "Cost-sensitive portfolio diagnostics are written to outputs/transaction_cost_sensitivity.csv. Rebalance-frequency diagnostics are written to outputs/rebalance_frequency_sensitivity.csv. Monthly robustness diagnostics are written to outputs/monthly_rebalance_robustness.csv."
+            ] = "Cost-sensitive portfolio diagnostics are written to outputs/transaction_cost_sensitivity.csv. Rebalance-frequency diagnostics are written to outputs/rebalance_frequency_sensitivity.csv. Monthly robustness diagnostics are written to outputs/monthly_rebalance_robustness.csv. Exposure and baseline diagnostics are written to outputs/monthly_exposure_diagnostics.csv and related Stage 7C outputs."
         else:
             cost_summary = pd.DataFrame()
             rebalance_summary = pd.DataFrame()
             monthly_robustness = pd.DataFrame()
+            stage7c_outputs = {
+                "monthly_exposure_diagnostics": pd.DataFrame(),
+                "monthly_ticker_exposure": pd.DataFrame(),
+                "monthly_group_exposure": pd.DataFrame(),
+                "monthly_baseline_comparison": pd.DataFrame(),
+            }
             bt_metrics = {
                 "selected_model": selected_model_name,
                 "note": "Backtest disabled for this configuration. Set research.run_backtest: true to enable portfolio diagnostics.",
@@ -322,6 +344,10 @@ class ResearchWorkflow:
             "transaction_cost_sensitivity": cost_summary.to_dict(orient="records"),
             "rebalance_frequency_sensitivity": rebalance_summary.to_dict(orient="records"),
             "monthly_rebalance_robustness": monthly_robustness.to_dict(orient="records"),
+            "monthly_exposure_diagnostics": stage7c_outputs["monthly_exposure_diagnostics"].to_dict(orient="records"),
+            "monthly_ticker_exposure": stage7c_outputs["monthly_ticker_exposure"].to_dict(orient="records"),
+            "monthly_group_exposure": stage7c_outputs["monthly_group_exposure"].to_dict(orient="records"),
+            "monthly_baseline_comparison": stage7c_outputs["monthly_baseline_comparison"].to_dict(orient="records"),
         }
         (self.outputs / "workflow_summary.json").write_text(json.dumps(summary_payload, indent=2))
 
@@ -344,5 +370,9 @@ class ResearchWorkflow:
             cost_sensitivity=cost_summary,
             rebalance_frequency_sensitivity=rebalance_summary,
             monthly_rebalance_robustness=monthly_robustness,
+            monthly_exposure_diagnostics=stage7c_outputs["monthly_exposure_diagnostics"],
+            monthly_ticker_exposure=stage7c_outputs["monthly_ticker_exposure"],
+            monthly_group_exposure=stage7c_outputs["monthly_group_exposure"],
+            monthly_baseline_comparison=stage7c_outputs["monthly_baseline_comparison"],
         )
         return WorkflowResult(model_summaries, bt_metrics, str(report_path), data_mode)
