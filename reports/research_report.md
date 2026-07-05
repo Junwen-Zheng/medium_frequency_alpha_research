@@ -244,3 +244,18 @@ The workflow now writes `outputs/monthly_exposure_diagnostics.csv`, `outputs/mon
 This stage does not add model complexity. It checks whether the selected monthly strategy is mostly explained by broad market exposure, ticker concentration, mega-cap / technology concentration, long-leg versus short-leg asymmetry, or simple 20-day momentum / reversal baselines.
 
 If the selected monthly model beats the simple baselines after costs and has controlled exposure, the next stage should proceed to cleaner factor / exposure tests or a larger universe. If simple baselines explain the result, the priority should be improving hypothesis quality before adding ML complexity. If ticker or group exposure dominates, the next step should be expanding the universe or testing neutralized exposures.
+
+## Stage 8: Universe and Exposure Robustness
+
+Stage 7A found that monthly rebalancing reduced transaction-cost drag. Stage 7B showed that monthly performance was positive but uneven across subperiods. Stage 7C showed that the selected monthly signal beat simple momentum / reversal baselines, but the equal-weight universe benchmark was strong and the strategy had concentration concerns.
+
+Stage 8 directly tests whether that result survives a broader, more sector-balanced universe and a simple group-neutral construction. This is intentionally more important than adding more ML features, because the main research criticism is now universe and exposure dependence rather than model flexibility.
+
+The workflow now writes `outputs/stage8_universe_robustness.csv`, `outputs/stage8_baseline_comparison.csv`, `outputs/stage8_group_exposure.csv`, `outputs/stage8_ticker_exposure.csv`, and `outputs/stage8_group_neutral_comparison.csv`.
+
+The interpretation should remain cautious and depend on the result:
+
+- If the selected model survives the broader universe and beats equal-weight after costs, the signal evidence is stronger.
+- If it only beats simple momentum / reversal but still loses to equal-weight, the process is useful but the alpha claim remains weak.
+- If it disappears on the broader universe, the earlier result was likely universe / sample driven, but the research process is still credible because the test tried to kill the signal.
+- If performance remains concentrated in mega-cap technology names, the result should be reframed as a concentrated mega-cap / technology regime signal rather than a general equity alpha.

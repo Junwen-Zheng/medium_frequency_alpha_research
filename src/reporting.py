@@ -31,6 +31,11 @@ def write_report(
     monthly_ticker_exposure: pd.DataFrame | None = None,
     monthly_group_exposure: pd.DataFrame | None = None,
     monthly_baseline_comparison: pd.DataFrame | None = None,
+    stage8_universe_robustness: pd.DataFrame | None = None,
+    stage8_baseline_comparison: pd.DataFrame | None = None,
+    stage8_group_exposure: pd.DataFrame | None = None,
+    stage8_ticker_exposure: pd.DataFrame | None = None,
+    stage8_group_neutral_comparison: pd.DataFrame | None = None,
 ) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -158,6 +163,45 @@ def write_report(
         _markdown_table_or_note(
             monthly_baseline_comparison,
             "Monthly baseline comparison was not generated.",
+        ),
+        "",
+        "## Stage 8: Universe and exposure robustness",
+        "",
+        "Stage 8 does not add model complexity. It tests whether the Stage 7C result survives a broader, more sector-balanced universe, and checks whether the result is still dominated by mega-cap tech, ticker concentration, or broad market exposure. It compares the selected monthly strategy against equal-weight, simple 20-day momentum, and simple 20-day reversal, then adds a group-neutral construction to test whether concentration can be reduced without destroying the signal. If the selected model fails to beat equal-weight on the broader universe, the alpha claim remains weak. If group-neutral construction materially weakens results, the signal may be concentration-dependent. If the signal survives broader-universe and group-neutral tests, the research evidence is stronger.",
+        "",
+        "### Stage 8 universe robustness",
+        "",
+        _markdown_table_or_note(
+            stage8_universe_robustness,
+            "Stage 8 universe robustness was not generated.",
+        ),
+        "",
+        "### Stage 8 baseline comparison",
+        "",
+        _markdown_table_or_note(
+            stage8_baseline_comparison,
+            "Stage 8 baseline comparison was not generated.",
+        ),
+        "",
+        "### Stage 8 group exposure",
+        "",
+        _markdown_table_or_note(
+            stage8_group_exposure,
+            "Stage 8 group exposure was not generated.",
+        ),
+        "",
+        "### Stage 8 ticker exposure",
+        "",
+        _markdown_table_or_note(
+            stage8_ticker_exposure,
+            "Stage 8 ticker exposure was not generated.",
+        ),
+        "",
+        "### Stage 8 group-neutral comparison",
+        "",
+        _markdown_table_or_note(
+            stage8_group_neutral_comparison,
+            "Stage 8 group-neutral comparison was not generated.",
         ),
         "",
         "## Market-neutral backtest",

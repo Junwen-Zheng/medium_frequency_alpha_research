@@ -15,7 +15,13 @@ from .evaluation import daily_rank_ic, summarize_ic, signal_decay, compare_featu
 from .walk_forward import run_walk_forward_validation, summarize_walk_forward_results, run_feature_family_walk_forward, summarize_feature_family_walk_forward_results
 from .backtest import backtest_cost_sensitivity, backtest_rebalance_frequency_sensitivity, backtest_monthly_rebalance_robustness
 from .reporting import write_report
-from .exposure import run_monthly_exposure_and_baseline_diagnostics
+from .exposure import (
+    STAGE8_TICKER_GROUPS,
+    STAGE8_UNIVERSE_NAME,
+    flatten_ticker_groups,
+    run_monthly_exposure_and_baseline_diagnostics,
+    run_stage8_universe_and_exposure_robustness,
+)
 
 
 @dataclass
@@ -87,6 +93,26 @@ class ResearchWorkflow:
     def _summarize_predictions(self, predictions: pd.Series, target: pd.Series) -> dict:
         ric = daily_rank_ic(predictions, target)
         return summarize_ic(ric)
+
+    def _selected_model_scores_for_frame(
+        self,
+        frame: pd.DataFrame,
+        selected_model_name: str,
+        features: list[str],
+        target: str,
+        seed: int,
+    ) -> pd.Series:
+        train, validation, test = self._split_frame(frame)
+        train_full = pd.concat([train, validation]).sort_index()
+        models = self._fit_model_stack(train_full, test, features, target, seed=seed)
+
+        for model_result in models:
+            if model_result.name == selected_model_name:
+                return model_result.predictions
+
+        raise RuntimeError(
+            f"Selected model {selected_model_name!r} was not found in Stage 8 model stack."
+        )
 
     def run(self) -> WorkflowResult:
         cfg = self.config
@@ -286,6 +312,73 @@ class ResearchWorkflow:
                         index=False,
                     )
 
+            stage8_outputs = {
+                "stage8_universe_robustness": pd.DataFrame(),
+                "stage8_baseline_comparison": pd.DataFrame(),
+                "stage8_group_exposure": pd.DataFrame(),
+                "stage8_ticker_exposure": pd.DataFrame(),
+                "stage8_group_neutral_comparison": pd.DataFrame(),
+            }
+
+            stage8_cfg = cfg.get("stage8_universe_robustness", {})
+            if stage8_cfg.get("enabled", True) and not self.smoke_test:
+                stage8_groups = stage8_cfg.get("ticker_groups", STAGE8_TICKER_GROUPS)
+                stage8_tickers = flatten_ticker_groups(stage8_groups)
+                stage8_ohlcv = download_ohlcv(
+                    stage8_tickers,
+                    start,
+                    end,
+                    cache_path="data/stage8_ohlcv.parquet",
+                )
+                stage8_available = sorted(set(stage8_ohlcv.index.get_level_values("ticker")))
+                stage8_missing = [
+                    ticker for ticker in stage8_tickers if ticker not in stage8_available
+                ]
+
+                min_stage8_tickers = int(stage8_cfg.get("min_available_tickers", 20))
+                if len(stage8_available) < min_stage8_tickers:
+                    raise RuntimeError(
+                        "Stage 8 requires enough real public OHLCV names to be meaningful. "
+                        f"Requested {len(stage8_tickers)} tickers, but only "
+                        f"{len(stage8_available)} were available. Missing: {stage8_missing}"
+                    )
+
+                stage8_frame = build_features(stage8_ohlcv, horizon_days=horizon)
+                stage8_features = feature_columns(stage8_frame)
+                stage8_target = f"target_rel_fwd_{horizon}d"
+                stage8_score = self._selected_model_scores_for_frame(
+                    stage8_frame,
+                    selected_model_name=selected_model_name,
+                    features=stage8_features,
+                    target=stage8_target,
+                    seed=seed,
+                )
+
+                stage8_outputs = run_stage8_universe_and_exposure_robustness(
+                    stage8_score,
+                    stage8_ohlcv,
+                    long_q=stage8_cfg.get(
+                        "long_quantile",
+                        cfg["research"].get("long_quantile", 0.8),
+                    ),
+                    short_q=stage8_cfg.get(
+                        "short_quantile",
+                        cfg["research"].get("short_quantile", 0.2),
+                    ),
+                    cost_bps_grid=stage8_cfg.get("cost_bps_grid", cost_grid),
+                    requested_tickers=stage8_tickers,
+                    missing_tickers=stage8_missing,
+                    ticker_groups=stage8_groups,
+                    universe_name=stage8_cfg.get("universe_name", STAGE8_UNIVERSE_NAME),
+                )
+
+                for output_name, output_frame in stage8_outputs.items():
+                    if not output_frame.empty:
+                        output_frame.to_csv(
+                            self.outputs / f"{output_name}.csv",
+                            index=False,
+                        )
+
             base_cost_bps = float(cfg["research"].get("transaction_cost_bps", 5))
 
             if not cost_summary.empty:
@@ -309,7 +402,7 @@ class ResearchWorkflow:
             bt_metrics["cost_bps_grid"] = [float(x) for x in cost_grid]
             bt_metrics[
                 "note"
-            ] = "Cost-sensitive portfolio diagnostics are written to outputs/transaction_cost_sensitivity.csv. Rebalance-frequency diagnostics are written to outputs/rebalance_frequency_sensitivity.csv. Monthly robustness diagnostics are written to outputs/monthly_rebalance_robustness.csv. Exposure and baseline diagnostics are written to outputs/monthly_exposure_diagnostics.csv and related Stage 7C outputs."
+            ] = "Cost-sensitive portfolio diagnostics are written to outputs/transaction_cost_sensitivity.csv. Rebalance-frequency diagnostics are written to outputs/rebalance_frequency_sensitivity.csv. Monthly robustness diagnostics are written to outputs/monthly_rebalance_robustness.csv. Exposure and baseline diagnostics are written to outputs/monthly_exposure_diagnostics.csv and related Stage 7C outputs. Stage 8 universe and exposure robustness diagnostics are written to outputs/stage8_universe_robustness.csv and related Stage 8 outputs."
         else:
             cost_summary = pd.DataFrame()
             rebalance_summary = pd.DataFrame()
@@ -319,6 +412,13 @@ class ResearchWorkflow:
                 "monthly_ticker_exposure": pd.DataFrame(),
                 "monthly_group_exposure": pd.DataFrame(),
                 "monthly_baseline_comparison": pd.DataFrame(),
+            }
+            stage8_outputs = {
+                "stage8_universe_robustness": pd.DataFrame(),
+                "stage8_baseline_comparison": pd.DataFrame(),
+                "stage8_group_exposure": pd.DataFrame(),
+                "stage8_ticker_exposure": pd.DataFrame(),
+                "stage8_group_neutral_comparison": pd.DataFrame(),
             }
             bt_metrics = {
                 "selected_model": selected_model_name,
@@ -348,6 +448,11 @@ class ResearchWorkflow:
             "monthly_ticker_exposure": stage7c_outputs["monthly_ticker_exposure"].to_dict(orient="records"),
             "monthly_group_exposure": stage7c_outputs["monthly_group_exposure"].to_dict(orient="records"),
             "monthly_baseline_comparison": stage7c_outputs["monthly_baseline_comparison"].to_dict(orient="records"),
+            "stage8_universe_robustness": stage8_outputs["stage8_universe_robustness"].to_dict(orient="records"),
+            "stage8_baseline_comparison": stage8_outputs["stage8_baseline_comparison"].to_dict(orient="records"),
+            "stage8_group_exposure": stage8_outputs["stage8_group_exposure"].to_dict(orient="records"),
+            "stage8_ticker_exposure": stage8_outputs["stage8_ticker_exposure"].to_dict(orient="records"),
+            "stage8_group_neutral_comparison": stage8_outputs["stage8_group_neutral_comparison"].to_dict(orient="records"),
         }
         (self.outputs / "workflow_summary.json").write_text(json.dumps(summary_payload, indent=2))
 
@@ -374,5 +479,10 @@ class ResearchWorkflow:
             monthly_ticker_exposure=stage7c_outputs["monthly_ticker_exposure"],
             monthly_group_exposure=stage7c_outputs["monthly_group_exposure"],
             monthly_baseline_comparison=stage7c_outputs["monthly_baseline_comparison"],
+            stage8_universe_robustness=stage8_outputs["stage8_universe_robustness"],
+            stage8_baseline_comparison=stage8_outputs["stage8_baseline_comparison"],
+            stage8_group_exposure=stage8_outputs["stage8_group_exposure"],
+            stage8_ticker_exposure=stage8_outputs["stage8_ticker_exposure"],
+            stage8_group_neutral_comparison=stage8_outputs["stage8_group_neutral_comparison"],
         )
         return WorkflowResult(model_summaries, bt_metrics, str(report_path), data_mode)
