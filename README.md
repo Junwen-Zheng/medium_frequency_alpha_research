@@ -1,35 +1,53 @@
 # Medium-Frequency Equity Signal Research
 
-This repository is a research notebook-style codebase for testing whether simple public OHLCV-derived features contain stable cross-sectional information over a 5-20 trading-day horizon.
+A reproducible research pipeline for testing whether public OHLCV-derived features contain medium-horizon cross-sectional information for liquid U.S. equities.
 
-The project is deliberately limited. It does **not** claim to find production-ready alpha. The purpose is to document a research process: define a hypothesis, construct point-in-time features, avoid leakage, measure rank IC / decay, run a simple market-neutral diagnostic, record negative results, and decide what should be tested next.
+The project is deliberately cautious. It does **not** claim a production-ready alpha signal. Its purpose is to show a research process: define transparent hypotheses, build point-in-time features, prevent leakage, evaluate out-of-sample behavior, stress turnover and transaction costs, compare against simple baselines, and document where the signal breaks.
 
 ## Research question
 
-Can a small set of lagged price, volume, and volatility-adjusted features produce useful cross-sectional ranking signals for medium-horizon U.S. equities after leakage checks, out-of-sample validation, turnover, and transaction-cost assumptions?
+Can lagged price, volume, volatility, and liquidity features rank future relative returns over a 5-20 trading-day horizon after realistic research controls?
 
-## Current scope
+The current answer is cautious:
 
-- Public OHLCV data via `yfinance` for a small liquid U.S. equity universe.
-- Point-in-time features with explicit one-day feature lagging.
-- Forward-return labels computed within each ticker, then cross-sectionally demeaned by date.
-- Baseline models: ridge regression, random forest, and an optional small PyTorch MLP.
-- Diagnostics: daily rank IC, IC summary, signal decay, simple market-neutral long/short backtest, and regime-sliced stability checks.
-- Synthetic data exists only for offline tests and CI-style smoke checks. It is not treated as research evidence.
+- The original small-universe monthly strategy looked positive after reducing turnover.
+- Exposure and baseline tests showed that equal-weight performance and concentration were important concerns.
+- A broader sector-balanced universe weakened the selected model materially.
+- A simple group-neutral construction improved the selected signal, but still did not beat the equal-weight benchmark.
+
+The repo should therefore be read as an honest signal-research case study, not as a claim of tradable alpha.
+
+## What the project tests
+
+- Point-in-time feature construction using lagged OHLCV inputs.
+- Forward-return labels computed within ticker boundaries.
+- Cross-sectional relative-return targets.
+- Time-based train / validation / test splits.
+- Ridge, random forest, and small optional PyTorch MLP baselines.
+- Rank-IC, signal decay, walk-forward stability, and regime-sliced diagnostics.
+- Cost-aware long/short portfolio diagnostics.
+- Rebalance-frequency and turnover sensitivity.
+- Monthly subperiod robustness.
+- Exposure, ticker-concentration, and group-concentration diagnostics.
+- Broader-universe and group-neutral robustness tests.
 
 ## Repository structure
 
 ```text
-config/default.yaml        Experiment configuration
-src/data.py                Public OHLCV download and synthetic smoke-test generator
-src/features.py            Point-in-time feature construction and target definition
+config/default.yaml        Main experiment configuration and universe definitions
+src/data.py                Real public OHLCV download and offline smoke-test data
+src/features.py            Point-in-time features and forward-return targets
 src/models.py              Ridge, random forest, and optional PyTorch MLP baselines
-src/evaluation.py          Rank IC, signal decay, and stability diagnostics
+src/evaluation.py          Rank-IC, signal decay, and stability diagnostics
 src/regime.py              Ex-ante market-regime labels for diagnostic slicing
-src/backtest.py            Market-neutral long/short diagnostic backtest
-tests/                     Leakage, alignment, and pipeline integrity tests
-docs/research_log/         Research notes written after each meaningful iteration
-docs/study_notes/          Notes used to understand and audit the implementation
+src/backtest.py            Market-neutral long/short backtest utilities
+src/exposure.py            Exposure, baseline, and universe-robustness diagnostics
+src/reporting.py           Markdown report generation
+src/workflow.py            End-to-end research workflow
+tests/                     Leakage, alignment, robustness, and workflow tests
+docs/research_log/         Iteration notes and research decisions
+docs/study_notes/          Implementation audit notes
+reports/research_report.md Manual research interpretation
 ```
 
 ## Quick start
@@ -42,28 +60,56 @@ pip install -r requirements.txt
 # Primary research path: real public data
 python -m src.cli run --config config/default.yaml
 
-# Offline smoke test only; do not use this as research evidence
+# Offline smoke test only; not research evidence
 python -m src.cli run --config config/default.yaml --smoke-test
 
 pytest -q
 ```
 
-Outputs are written to `outputs/` and the generated Markdown report is written to `reports/generated_research_report.md`.
+Generated CSV outputs are written to `outputs/`. The generated Markdown report is written to `reports/generated_research_report.md`.
+
+Generated outputs are intentionally not the main source of truth in git history. The important committed pieces are the workflow, tests, configuration, and manual research interpretation.
+
+## Research stages
+
+| Stage | Purpose | Main takeaway |
+| --- | --- | --- |
+| Stage 1 | Clean research framing and leakage controls | Synthetic data is for tests only; real public OHLCV is the research path. |
+| Stage 2 | Real-data workflow boundary | The workflow should fail loudly instead of silently switching to synthetic evidence. |
+| Stage 3/4 | Walk-forward robustness | Single split evidence was not enough; model selection was unstable across time. |
+| Stage 5 | Feature-family ablation | Volatility-adjusted price-action features looked more promising than raw features, but evidence remained mixed. |
+| Stage 6 | Cost-aware backtest diagnostics | The signal was highly sensitive to transaction costs. |
+| Stage 7A | Rebalance-frequency diagnostics | Monthly rebalancing reduced turnover and improved after-cost behavior. |
+| Stage 7B | Monthly subperiod robustness | Monthly results were positive but uneven across subperiods. |
+| Stage 7C | Exposure and baseline diagnostics | The monthly signal beat simple momentum/reversal in the original universe, but equal-weight and concentration concerns remained. |
+| Stage 8 | Universe and exposure robustness | The selected signal did not survive cleanly on a broader universe; group-neutral construction helped but did not beat equal-weight. |
+
+## Current interpretation
+
+The strongest evidence is about process, not alpha strength.
+
+The project demonstrates that the workflow can find an initially promising result, then challenge it with stricter tests. Stage 8 is especially important because it weakens the original signal rather than making the project look cleaner. The broader-universe selected model fails after costs, while simple momentum and equal-weight benchmarks are stronger. The group-neutral variant is positive, but not strong enough to support a broad alpha claim.
+
+That means the honest conclusion is:
+
+> The current feature set does not provide robust evidence of a general medium-frequency equity alpha. The research process is useful because it exposes where the signal is sample-, universe-, and exposure-sensitive.
 
 ## Important limitations
 
-- The universe is small and not survivorship-free.
-- Public OHLCV data is not institutional point-in-time data.
-- Transaction costs are simplified.
-- Results should be interpreted as research diagnostics, not investment advice.
-- A stronger version would require broader universe coverage, richer data, more realistic costs, stricter walk-forward validation, and deeper failed-experiment documentation.
+- The public OHLCV data source is not an institutional point-in-time database.
+- The universe is hand-defined and not survivorship-free.
+- Sector/group mapping is a coarse proxy, not a full risk model.
+- Transaction costs are simplified and do not model market impact or borrow constraints.
+- The long/short backtest is diagnostic, not production portfolio construction.
+- Reported metrics depend on the selected sample window and universe definition.
 
-## Current research direction
+## Next research directions
 
-The next serious pass focuses on correctness before sophistication:
+The next serious work should focus on stronger data and cleaner hypothesis design rather than adding model complexity:
 
-1. Verify all forward-return labels are shifted within ticker.
-2. Keep synthetic data out of the main research conclusion.
-3. Add tests for leakage, alignment, and future-data usage.
-4. Run real-data experiments first, then document what fails.
-5. Make each research log explain the decision process, not just the final output.
+1. Use a larger survivorship-controlled universe.
+2. Add better point-in-time sector, industry, and risk exposure data.
+3. Add event or fundamental features instead of relying only on OHLCV.
+4. Test factor-neutral and industry-neutral portfolio construction.
+5. Add turnover constraints and capacity-aware cost assumptions.
+6. Preserve failed experiments and negative results as part of the research trail.
