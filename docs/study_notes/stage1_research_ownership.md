@@ -64,7 +64,7 @@ Next tests to add:
 - Signal decay uses predictions only on the intended evaluation window.
 - Real-data mode fails loudly when data cannot be downloaded, instead of silently switching to synthetic results.
 
-## 4. How to explain this to James
+## 4. How to explain this review
 
 A good explanation is not "I fixed a bug." A better explanation is:
 
@@ -76,7 +76,7 @@ Make these as real commits, one at a time:
 
 ```bash
 git add README.md
-git commit -m "Remove resume-oriented wording from research README"
+git commit -m "Tighten research README framing"
 
 git add src/features.py src/backtest.py tests/test_research_integrity.py
 git commit -m "Fix forward-return alignment and add leakage guards"
@@ -85,7 +85,7 @@ git add docs/study_notes/stage1_research_ownership.md docs/research_log/2026-06-
 git commit -m "Document forward-return alignment review"
 
 git rm -f scripts/commit_sequence.md docs/github_review_checklist.md docs/research_note_template.md 2>/dev/null || true
-git commit -m "Remove recruiter-facing repository artifacts"
+git commit -m "Remove non-research repository artifacts"
 ```
 
 Do not fake old history. From this point onward, the value is in real iteration and being able to explain every change.

@@ -2,61 +2,64 @@
 
 ## 1. Research question
 
-This case study asks whether simple public OHLCV-derived features contain medium-horizon cross-sectional information for large U.S. equities.
+This case study asks whether simple public OHLCV-derived features contain medium-horizon cross-sectional information for liquid U.S. equities.
 
-The practical version of the question is:
+The practical research question is:
 
-> If I rank stocks each week using point-in-time price/volume features and simple statistical/ML models, do the scores show persistent rank-IC, reasonable signal decay, and a market-neutral backtest profile that survives transaction-cost assumptions?
+> If stocks are ranked using point-in-time price, volume, volatility, and liquidity features, do the resulting scores show persistent out-of-sample rank information and a cost-aware portfolio profile that survives robustness tests?
 
-The answer is intentionally cautious. This project is not claiming a deployable alpha. It is meant to show the way I approach research: define a hypothesis, build leakage-controlled data, test simple baselines, document failed ideas, and decide what would need to be true before the work could be taken seriously.
+The answer is intentionally cautious. The project does not claim a deployable alpha signal. It documents a research process: define hypotheses, construct leakage-controlled data, test simple baselines, run chronological validation, measure cost and turnover sensitivity, compare against exposure and baseline explanations, and record negative evidence when the signal weakens.
 
 ## 2. Dataset and universe
 
 ### Current dataset
 
 - Source: public OHLCV data through `yfinance`.
-- Universe: a small set of large, liquid U.S. equities in `config/default.yaml`.
-- Date range: 2018-01-01 to 2025-12-31.
+- Primary universe: a small set of large, liquid U.S. equities in `config/default.yaml`.
+- Stage 8 universe: a broader hand-defined sector/group mapping with 61 requested tickers.
+- Date range: configured in `config/default.yaml`.
 - Target horizon: configurable, default 10 trading days.
 - Unit of observation: `(date, ticker)`.
 
-### Data quality controls
+### Data-quality controls
 
-- Drop rows with missing adjusted close.
-- Build features with at least one-day lag to avoid same-day leakage.
-- Use train / validation / test split by time, not random split.
-- Clip cross-sectional feature z-scores to reduce extreme outlier influence.
-- Use forward relative return as target: stock forward return minus same-date cross-sectional mean.
+- Rows with missing adjusted close are dropped.
+- Features are built with lagged inputs to avoid same-day leakage.
+- Forward returns are computed within each ticker boundary.
+- Cross-sectional targets use stock forward return minus same-date cross-sectional mean.
+- Train, validation, and test splits are chronological rather than random.
+- Cross-sectional feature z-scores are clipped to reduce extreme outlier influence.
+- Synthetic data is used only for tests and smoke checks, not research evidence.
 
-### Important dataset limitation
+### Dataset limitations
 
-This is not an institutional point-in-time database. The universe is small and not survivorship-free. The purpose is to demonstrate research process, not to claim production research quality.
+This is not an institutional point-in-time database. The universe is hand-defined and not survivorship-free. Public OHLCV data is sufficient for a reproducible public research exercise, but not enough to claim production-quality signal evidence.
 
 ## 3. Hypotheses tested
 
 ### H1: Short-term reversal
 
-Stocks that underperformed over the last 5 trading days may mean-revert over the next 5–20 trading days, especially in a large-cap universe where liquidity shocks reverse.
+Recent 5-day underperformance may mean-revert over the next 5-20 trading days if the move reflects temporary overreaction or liquidity pressure.
 
 Feature proxy: `reversal_5d`.
 
 ### H2: Medium-term momentum
 
-Stocks with stronger 20–60 day returns may continue to outperform over a medium horizon if the move reflects delayed information diffusion.
+Recent 20-60 day outperformance may continue if the move reflects delayed information diffusion or persistent flows.
 
 Feature proxies: `momentum_20d`, `momentum_60d`.
 
-### H3: Volatility and range compression
+### H3: Volatility-adjusted price action
 
-Stocks with high realized volatility or wide intraday ranges may behave differently over the next horizon. The first attempt was to test whether the model learns a useful nonlinear interaction between recent return and volatility.
+Raw return features may be less comparable across stocks with different volatility regimes. Volatility-adjusted momentum and reversal may produce more stable cross-sectional rankings.
 
-Feature proxies: `volatility_20d`, `high_low_range`.
+Feature proxies: `reversal_5d_vol_adj`, `momentum_20d_vol_adj`, `momentum_60d_vol_adj`.
 
-### H4: Volume shock / attention proxy
+### H4: Liquidity and attention proxies
 
-Unusual volume may proxy for information arrival or attention. The first attempt tests both share volume and dollar volume z-scores.
+Volume and dollar-volume shocks may proxy for attention or information arrival, but OHLCV alone cannot distinguish news, earnings, index effects, or noise.
 
-Feature proxies: `volume_z_20d`, `dollar_volume_z_20d`.
+Feature proxies: `volume_z_20d`, `dollar_volume_z_20d`, `liquidity_adjusted_momentum`.
 
 ## 4. Model stack
 
@@ -64,198 +67,159 @@ The model stack is deliberately simple.
 
 ### Ridge regression
 
-Used as an interpretable linear baseline. If ridge cannot produce stable rank-IC, it is hard to justify more flexible models.
+Used as an interpretable linear baseline. If linear features cannot produce stable rank information, more flexible models require strong justification.
 
 ### Random forest
 
-Used to test modest nonlinear interactions, especially among momentum, reversal, volatility, and volume features.
+Used to test modest nonlinear interactions among momentum, reversal, volatility, and volume features.
 
-### PyTorch MLP ranker
+### Optional PyTorch MLP
 
-Used as a small neural baseline. It is intentionally not large. The question is not whether a big model can overfit a small dataset; the question is whether a compact neural model adds any stable predictive value over simple baselines.
+Used as a compact neural baseline, not as the center of the project. The goal is not to make the pipeline appear complex; it is to check whether a small nonlinear model adds stable predictive value over simpler baselines.
 
 ## 5. Evaluation framework
 
-The main metric is daily rank-IC between model score and forward relative return.
+The primary research metric is daily rank-IC between model score and future relative return. Rank-IC is appropriate because the problem is cross-sectional ranking rather than exact return prediction.
 
-I chose rank-IC instead of raw regression fit because the research question is about cross-sectional ranking, not point prediction accuracy. A strategy can be useful if it ranks stocks directionally better than random even when the raw return prediction error is large.
-
-Evaluation includes:
+The evaluation framework includes:
 
 - validation rank-IC for model selection;
-- test rank-IC for final diagnostics;
-- signal decay across 1, 5, 10, and 20 days;
-- market-neutral long/short simulation;
-- transaction-cost and turnover assumptions;
-- hit rate, drawdown, and Sharpe-style diagnostics.
+- test rank-IC for out-of-sample diagnostics;
+- signal decay across multiple horizons;
+- chronological walk-forward validation;
+- regime-sliced rank-IC diagnostics;
+- market-neutral long/short portfolio simulation;
+- transaction-cost and turnover sensitivity;
+- rebalance-frequency diagnostics;
+- monthly subperiod robustness;
+- exposure, ticker, group, and baseline comparisons;
+- broader-universe and group-neutral robustness tests.
 
-## 6. What did not work / research failures
+## 6. What did not work
 
-This section is intentionally included because the project should read like research, not just a polished tool.
+This section is intentionally included. The project is meant to show the research path, including failed ideas and weakening evidence.
 
-### Failed attempt 1: raw 1-day return as a standalone signal
+### Raw one-day return as a standalone signal
 
-Raw one-day return was unstable and often too noisy. It sometimes looked useful in isolated periods but did not provide a convincing standalone research story.
+Raw one-day return was too noisy to support a standalone signal claim. It remains useful only as a supporting feature.
 
-Decision: keep `ret_1d_lag1` only as a feature inside a broader model, not as a primary signal.
+Decision: keep `ret_1d_lag1` as an input, not as the core hypothesis.
 
-### Failed attempt 2: aggressive neural model framing
+### Overemphasis on neural modeling
 
-The first version leaned too hard on the PyTorch model. That was the wrong emphasis. With a small public OHLCV universe, a neural model can easily look sophisticated while adding little credible research value.
+A small PyTorch MLP can look sophisticated, but on a small OHLCV universe it does not automatically create better research evidence.
 
-Decision: treat PyTorch MLP as one comparison point, not the center of the project.
+Decision: treat the MLP as a comparison point, not the main claim.
 
-### Failed attempt 3: “agentic workflow” framing
+### Pipeline framing without research decisions
 
-The first repo described the pipeline as agentic. That was inaccurate. The workflow is fixed and linear; it does not independently choose hypotheses, interpret results, and decide next experiments.
+A fixed workflow is not enough. The important part is documenting why each test was added and what the result ruled out.
 
-Decision: replace the phrase with “reproducible research pipeline” and document human research decisions separately.
+Decision: keep the code reproducible and use reports/logs to document the human research decisions.
 
-### Failed attempt 4: volume features as an alpha claim
+### Volume features as an alpha claim
 
-Volume z-score features are intuitive, but in the current setup they are not enough to claim a robust signal. They may matter more with event/news context, earnings dates, or broader universe coverage.
+Volume z-score features are intuitive, but in this setup they are not enough to support a robust signal claim without richer event context.
 
-Decision: keep volume features as diagnostic inputs but do not overstate them.
+Decision: keep volume features as diagnostic inputs and avoid overstating them.
 
-## 7. Current interpretation
+## 7. Stage-by-stage interpretation
 
-The current project should be read as an early-stage research case study.
+### Stage 1: Research ownership and leakage controls
 
-The credible part is not that the repo has found alpha. The credible part is that the workflow shows the structure of research:
+The first cleanup focused on correctness and research boundaries. Synthetic data was kept for tests and smoke checks only. The research path uses real public OHLCV data. Forward returns were audited to ensure labels are shifted within ticker boundaries.
 
-- point-in-time feature construction;
-- leakage controls;
-- model comparison;
-- validation-first selection;
-- test diagnostics;
-- signal decay;
-- cost-aware backtesting;
-- documentation of failures and limitations.
+Main lesson: correctness and data provenance matter more than a polished result.
 
-The evidence bar for a real QR interview is much higher. This repo is a starting point for showing research discipline, not the final proof of research strength.
+### Stage 2: Real-data workflow boundary
 
-## 8. Next experiments
+The workflow was changed so real-data runs remain the primary path and synthetic data cannot silently become research evidence.
 
-If I continued this research, I would prioritize:
+Main lesson: a research report should always make clear whether results came from real public data or synthetic smoke-test data.
 
-1. Broaden universe from 15 mega-cap stocks to a larger liquid U.S. equity universe.
-2. Add point-in-time fundamentals or event features.
-3. Add earnings calendar / post-earnings drift style event windows.
-4. Compare sector-neutral vs market-neutral ranking.
-5. Test turnover-constrained portfolio construction.
-6. Add subperiod / regime robustness checks.
-7. Add bootstrap confidence intervals for rank-IC.
-8. Add real research notebooks for exploratory analysis before productionizing the pipeline.
+### Stage 3/4: Walk-forward robustness
 
-## 9. Final conclusion
+Walk-forward diagnostics tested whether the signal survived repeated chronological out-of-sample evaluation. The result was mixed. Model selection was unstable across folds, and validation performance did not reliably predict test performance.
+
+Main lesson: a single split was not enough to support a robust signal claim.
+
+### Stage 5: Feature-family walk-forward ablation
+
+The volatility-adjusted price-action family had better average behavior than the raw price/volume family, but both families were positive in only part of the walk-forward sample.
+
+Main lesson: volatility-adjusted features were a better direction, but still not enough evidence for a stable alpha.
+
+### Stage 6: Cost-aware diagnostics
+
+The selected long/short portfolio was tested across 0, 5, 10, and 25 bps transaction-cost assumptions. The signal was highly sensitive to trading costs; higher-cost assumptions weakened or erased the edge.
+
+Main lesson: turnover and implementation assumptions can dominate weak cross-sectional signal evidence.
+
+### Stage 7A: Rebalance-frequency and turnover reduction
+
+Daily, weekly, biweekly, and monthly rebalancing were compared. Monthly rebalancing reduced turnover and preserved after-cost performance better than faster implementation schedules.
+
+Main lesson: slower implementation improved the strategy profile, so the next tests should focus on whether the monthly result is robust rather than adding model complexity.
+
+### Stage 7B: Monthly subperiod robustness
+
+Monthly rebalancing was tested across the full sample, calendar-year slices, and first-half / second-half splits. The full-sample result was positive, but the strength was uneven across periods.
+
+Main lesson: monthly implementation was more credible than faster rebalancing, but still sample-sensitive.
+
+### Stage 7C: Exposure and baseline diagnostics
+
+The monthly strategy was compared against exposure, ticker concentration, group concentration, long/short-leg behavior, equal-weight performance, simple 20-day momentum, and simple 20-day reversal.
+
+The selected monthly strategy beat simple momentum/reversal in the original small universe, but the equal-weight benchmark was strong and concentration concerns remained.
+
+Main lesson: the result could not be interpreted as clean general alpha without testing a broader universe and neutralized exposure construction.
+
+### Stage 8: Universe and exposure robustness
+
+Stage 8 tested a broader sector-balanced universe and added a simple group-neutral construction.
+
+The broader-universe selected model did not survive cleanly. At 10 bps, the selected model was negative, while the equal-weight benchmark and simple momentum baseline were materially stronger. The group-neutral selected model was positive and reduced some concentration concerns, but it still did not beat equal-weight.
+
+Main lesson: the original result was likely universe-, sample-, and concentration-sensitive. The group-neutral result is useful as a diagnostic, but not strong enough to support a broad alpha claim.
+
+## 8. Current conclusion
 
 The strongest honest conclusion is:
 
-> This project does not prove tradable alpha, but it demonstrates a research process: forming hypotheses, constructing leakage-controlled features, comparing models, documenting failures, and evaluating signals through rank-IC, decay, and cost-aware portfolio diagnostics.
+> The current feature set does not provide robust evidence of a general medium-frequency equity alpha. The original small-universe result weakened under broader-universe and baseline tests. The project is still useful because it demonstrates a disciplined research process that tries to invalidate the signal rather than only optimize it.
 
-That is the level of claim the current evidence supports.
+The most credible part of the project is the research workflow:
 
-## Implemented Follow-up Hypothesis: Volatility-adjusted Price Action
+- point-in-time feature construction;
+- explicit forward-return alignment checks;
+- real-data-first workflow discipline;
+- chronological validation and walk-forward testing;
+- model and feature-family comparison;
+- cost-aware portfolio diagnostics;
+- turnover and rebalance-frequency tests;
+- subperiod robustness checks;
+- exposure, ticker, group, and baseline diagnostics;
+- broader-universe and group-neutral robustness tests;
+- documentation of negative evidence.
 
-After reviewer feedback, I added a concrete second hypothesis family rather than leaving the project as a single fixed pipeline. The follow-up hypothesis asks whether volatility-adjusted reversal and momentum features are more stable than raw return features.
+## 9. Important limitations
 
-The implemented features are:
+- Public OHLCV data is not institutional point-in-time data.
+- The universe is hand-defined and not survivorship-free.
+- Stage 8 group mapping is a coarse proxy, not a full sector or risk model.
+- Transaction costs are simplified and do not include market impact, borrow costs, or capacity constraints.
+- The portfolio construction is diagnostic, not production-grade.
+- Results depend heavily on sample period, universe definition, and rebalance assumptions.
 
-- `reversal_5d_vol_adj`
-- `momentum_20d_vol_adj`
-- `momentum_60d_vol_adj`
-- `liquidity_adjusted_momentum`
+## 10. Next research directions
 
-The workflow now produces `outputs/hypothesis_family_comparison.csv`, comparing the original raw price/volume family against the volatility-adjusted family using rank-IC diagnostics. This is not intended to prove alpha; it is intended to show a research loop from hypothesis to implementation to diagnostic comparison.
+The next useful work should improve data quality and hypothesis quality before adding more model complexity:
 
-## Regime Stability Analysis
-
-The project now also creates simple ex-ante market-regime labels using equal-weight market returns, rolling trend, and rolling realized volatility. The workflow writes `outputs/regime_sliced_rank_ic.csv` to check whether model performance is concentrated in one market environment.
-
-This matters because a signal that only appears in one favorable regime is weaker evidence than a signal with broad stability. The regime split is intentionally simple and should be interpreted as a diagnostic, not a complete institutional regime model.
-
-## Stage 4: Walk-forward robustness interpretation
-
-The Stage 3/4 walk-forward diagnostics were added to test whether the signal survives repeated chronological out-of-sample evaluation rather than relying on a single validation/test split.
-
-The aggregate walk-forward summary is mixed rather than robust:
-
-- 4 chronological folds were evaluated.
-- The selected model changed across folds: `random_forest:2; ridge:2`.
-- Only 2 of 4 selected-model test folds were positive.
-- The mean selected-model test rank IC was approximately flat at `-0.0016`.
-- The validation/test rank-IC correlation was negative at approximately `-0.73`.
-- The validation-selected model was best or tied on the test fold only 25% of the time.
-
-This weakens the evidence for a stable tradable alpha signal. The current research result should therefore be interpreted as an exploratory signal-development workflow, not proof of production-ready alpha. The useful finding is process-oriented: the pipeline now exposes instability across time, model-selection fragility, and the need for stronger robustness tests before adding model complexity.
-
-Next research steps should focus on feature-family walk-forward ablation, transaction-cost-aware portfolio diagnostics, and stricter universe/regime robustness rather than immediately adding more flexible models.
-
-## Stage 5: Feature-family walk-forward ablation interpretation
-
-The Stage 5 feature-family walk-forward ablation tests whether the transparent hypothesis families are stable across chronological folds before relying on more flexible model baselines.
-
-The results are mixed:
-
-- The volatility-adjusted price-action family had a higher mean test rank IC than the raw price/volume family.
-- Both families were positive in only 2 of 4 test folds.
-- Both families showed negative validation/test rank-IC correlation.
-- The volatility-adjusted family had the better average result, but its worst fold was also materially negative.
-
-This suggests that volatility-adjusted price-action features may be a better research direction than raw price/volume features, but the evidence is still not robust enough to claim a stable alpha signal. The main value of this stage is that it separates hypothesis-family behavior from model-selection behavior and shows that the instability exists even in transparent, equal-weight signals.
-
-Next research steps should focus on improving the feature hypothesis, testing cost-aware portfolio behavior, and checking whether the signal survives broader universe and regime stress tests before adding more complex models.
-
-## Stage 6: Cost-aware backtest diagnostics
-
-Stage 6 adds transaction-cost-aware portfolio diagnostics before introducing any additional model complexity. The goal is to test whether the weak cross-sectional signal observed in validation and walk-forward diagnostics can survive realistic trading costs.
-
-The workflow now runs the selected market-neutral long/short portfolio across a transaction-cost grid of 0, 5, 10, and 25 basis points. It writes the daily cost-sensitive return series to `outputs/cost_sensitive_long_short_returns.csv` and the summary table to `outputs/transaction_cost_sensitivity.csv`.
-
-On the real public OHLCV run, the selected model was `random_forest` with weekly Friday rebalancing. The zero-cost version produced a positive but modest Sharpe of roughly 0.35. At 5 bps, the result remained positive but weakened materially. At 10 bps, the edge was nearly erased. At 25 bps, the strategy became negative after costs.
-
-This is an important robustness finding: the current signal is highly sensitive to turnover and execution costs. The evidence does not yet support adding more model complexity. The next research priority should be improving signal quality, reducing turnover, or testing whether the edge is concentrated in a lower-cost/slower-rebalance configuration.
-
-
-## Stage 7A: Rebalance Frequency and Turnover Reduction
-
-Stage 6 showed that the selected signal is materially sensitive to transaction costs. Stage 7A therefore does not add a new model. It keeps the existing selected signal fixed and tests whether slower implementation schedules reduce turnover enough to improve after-cost results.
-
-The workflow now compares daily, weekly, biweekly, and monthly rebalancing across the same transaction-cost grid of 0, 5, 10, and 25 basis points. It writes the diagnostic table to `outputs/rebalance_frequency_sensitivity.csv`.
-
-The key research question is whether the alpha is mainly failing because the signal is weak, or because the daily/weekly implementation trades too much. If slower rebalancing improves net Sharpe at realistic costs, the next step should focus on implementation discipline and turnover control. If slower rebalancing still fails at 10 basis points or worse, the next priority should be signal-quality improvement before adding model complexity.
-
-
-## Stage 7B: Monthly Rebalance Robustness Diagnostics
-
-Stage 7A found that monthly rebalancing sharply reduced turnover and preserved after-cost performance better than daily, weekly, or biweekly implementation. Stage 7B does not add model complexity. It keeps the selected signal fixed and tests whether the monthly result is robust across subperiods.
-
-The workflow now writes `outputs/monthly_rebalance_robustness.csv`, covering the full sample, calendar-year slices when enough observations exist, and first-half / second-half splits across the same 0, 5, 10, and 25 bps transaction-cost grid.
-
-This diagnostic is important because a strong full-sample monthly result may still be sample-specific. If multiple subperiods remain positive after 10 bps, the monthly implementation becomes more credible. If performance is concentrated in only one subperiod, the next priority should be signal-quality improvement before adding model complexity. If monthly robustness is stable, the next stage should benchmark the monthly signal against simpler baselines and exposure diagnostics.
-
-
-## Stage 7C: Exposure and Baseline Diagnostics
-
-Stage 7A found that monthly trading reduced transaction-cost drag. Stage 7B showed that monthly performance remained positive after costs, but the result was uneven across subperiods. Stage 7C tests whether the monthly result is genuine signal evidence or mostly exposure / baseline behavior.
-
-The workflow now writes `outputs/monthly_exposure_diagnostics.csv`, `outputs/monthly_ticker_exposure.csv`, `outputs/monthly_group_exposure.csv`, and `outputs/monthly_baseline_comparison.csv`.
-
-This stage does not add model complexity. It checks whether the selected monthly strategy is mostly explained by broad market exposure, ticker concentration, mega-cap / technology concentration, long-leg versus short-leg asymmetry, or simple 20-day momentum / reversal baselines.
-
-If the selected monthly model beats the simple baselines after costs and has controlled exposure, the next stage should proceed to cleaner factor / exposure tests or a larger universe. If simple baselines explain the result, the priority should be improving hypothesis quality before adding ML complexity. If ticker or group exposure dominates, the next step should be expanding the universe or testing neutralized exposures.
-
-## Stage 8: Universe and Exposure Robustness
-
-Stage 7A found that monthly rebalancing reduced transaction-cost drag. Stage 7B showed that monthly performance was positive but uneven across subperiods. Stage 7C showed that the selected monthly signal beat simple momentum / reversal baselines, but the equal-weight universe benchmark was strong and the strategy had concentration concerns.
-
-Stage 8 directly tests whether that result survives a broader, more sector-balanced universe and a simple group-neutral construction. This is intentionally more important than adding more ML features, because the main research criticism is now universe and exposure dependence rather than model flexibility.
-
-The workflow now writes `outputs/stage8_universe_robustness.csv`, `outputs/stage8_baseline_comparison.csv`, `outputs/stage8_group_exposure.csv`, `outputs/stage8_ticker_exposure.csv`, and `outputs/stage8_group_neutral_comparison.csv`.
-
-The interpretation should remain cautious and depend on the result:
-
-- If the selected model survives the broader universe and beats equal-weight after costs, the signal evidence is stronger.
-- If it only beats simple momentum / reversal but still loses to equal-weight, the process is useful but the alpha claim remains weak.
-- If it disappears on the broader universe, the earlier result was likely universe / sample driven, but the research process is still credible because the test tried to kill the signal.
-- If performance remains concentrated in mega-cap technology names, the result should be reframed as a concentrated mega-cap / technology regime signal rather than a general equity alpha.
+1. Use a larger survivorship-controlled universe.
+2. Add point-in-time sector, industry, and factor exposure data.
+3. Add event/fundamental features such as earnings timing, revisions, or valuation signals.
+4. Compare factor-neutral, industry-neutral, and market-neutral portfolio construction.
+5. Add turnover constraints and richer transaction-cost assumptions.
+6. Add capacity, borrow, and liquidity filters.
+7. Preserve additional failed experiments so the research trail remains honest.

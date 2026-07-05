@@ -1,6 +1,6 @@
 # Stage 2: real-data workflow boundary
 
-James's review made the data boundary issue clear: synthetic data can be useful for tests, but it should not be allowed to look like research evidence.
+A review made the data boundary issue clear: synthetic data can be useful for tests, but it should not be allowed to look like research evidence.
 
 Changes in this pass:
 
