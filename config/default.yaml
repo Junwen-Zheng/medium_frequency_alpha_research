@@ -32,3 +32,23 @@ model:
 report:
   title: "Medium-Frequency Equity Signal Research"
   author: "Junwen Zheng"
+stage8_universe_robustness:
+  enabled: true
+  universe_name: "broader_sector_balanced_public_ohlcv"
+  rebalance_frequency: monthly
+  cost_bps_grid: [0, 5, 10, 25]
+  long_quantile: 0.80
+  short_quantile: 0.20
+  min_available_tickers: 20
+  ticker_groups:
+    mega_cap_tech: [AAPL, MSFT, NVDA, AMZN, META, GOOGL, TSLA, AVGO]
+    broader_technology: [AMD, ORCL, CRM, ADBE, CSCO, IBM, INTC, QCOM]
+    financials: [JPM, BAC, GS, MS, V, MA, AXP, BLK]
+    healthcare: [UNH, JNJ, LLY, MRK, PFE, ABBV, TMO, ABT]
+    energy: [XOM, CVX, COP, SLB]
+    consumer: [COST, HD, WMT, MCD, NKE, SBUX, TGT]
+    industrials: [CAT, GE, BA, HON, UPS, RTX]
+    communications: [NFLX, DIS, CMCSA, TMUS]
+    utilities: [NEE, SO, DUK]
+    materials: [LIN, APD, FCX]
+    real_estate: [PLD, AMT]
