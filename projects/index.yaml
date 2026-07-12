@@ -1,0 +1,25 @@
+# Registry of research projects.
+# status: brief | active | parked | closed
+
+projects:
+  medium_frequency_ohlcv:
+    description: >-
+      Test whether lagged public OHLCV features contain robust medium-horizon
+      cross-sectional equity information after leakage, cost, exposure, baseline,
+      subperiod, and broader-universe challenges.
+    status: active
+    last_update: 2026-07-13
+
+  pairs_cointegration:
+    description: >-
+      Hypothesise what makes two equities genuinely pairable, build candidates from the
+      hypothesis, then test cointegration and out-of-sample tradability after costs.
+    status: brief
+    last_update: 2026-07-13
+
+  btc_overnight_equity_open:
+    description: >-
+      Test when an overnight Bitcoin move may be imperfectly incorporated into the US
+      equity opening auction for crypto-sensitive stocks.
+    status: brief
+    last_update: 2026-07-13

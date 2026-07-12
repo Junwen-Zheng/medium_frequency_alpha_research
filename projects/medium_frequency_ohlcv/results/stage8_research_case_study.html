@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Stage 8 medium-frequency equity signal research case study">
+<title>Medium-Frequency Equity Signal Research — Stage 8 Case Study</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #172033;
+  --muted: #5e6a7d;
+  --line: #d9e0ea;
+  --paper: #ffffff;
+  --canvas: #f3f6fa;
+  --accent: #174ea6;
+  --accent-soft: #e8f0fe;
+  --warning: #8a4b08;
+  --warning-soft: #fff4df;
+  --good: #17623b;
+  --good-soft: #e6f4ea;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.62;
+}
+a { color: var(--accent); }
+.shell { max-width: 1180px; margin: 0 auto; padding: 32px 24px 72px; }
+.hero {
+  background: linear-gradient(135deg, #132a4f, #174ea6);
+  color: white;
+  border-radius: 18px;
+  padding: 34px 38px;
+  box-shadow: 0 18px 50px rgba(19, 42, 79, .18);
+}
+.hero .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .76rem; opacity: .82; }
+.hero h1 { margin: 8px 0 12px; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.08; }
+.hero p { margin: 0; max-width: 850px; font-size: 1.06rem; opacity: .94; }
+.verdict-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0 0; }
+.verdict-card { border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.1); border-radius: 12px; padding: 14px 16px; }
+.verdict-card b { display: block; margin-bottom: 3px; }
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 28px; margin-top: 28px; align-items: start; }
+.toc { position: sticky; top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px; max-height: calc(100vh - 40px); overflow: auto; }
+.toc h2 { font-size: .82rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 10px; }
+.toc ol { margin: 0; padding: 0; list-style: none; }
+.toc li { margin: 5px 0; line-height: 1.3; }
+.toc li.level-3 { padding-left: 13px; font-size: .9rem; }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { color: var(--accent); text-decoration: underline; }
+.report { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 34px clamp(22px, 5vw, 58px); box-shadow: 0 10px 30px rgba(23,32,51,.05); min-width: 0; }
+h1, h2, h3, h4 { line-height: 1.24; scroll-margin-top: 20px; }
+.report > h1:first-child { display: none; }
+h2 { margin-top: 2.2em; padding-top: .35em; border-top: 1px solid var(--line); font-size: 1.55rem; }
+h3 { margin-top: 1.65em; font-size: 1.18rem; }
+h4 { margin-top: 1.4em; }
+.anchor { opacity: 0; margin-left: .4em; text-decoration: none; font-weight: 400; }
+h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: .55; }
+p { margin: .75em 0; }
+ul, ol { padding-left: 1.35em; }
+li { margin: .35em 0; }
+blockquote {
+  margin: 1.25em 0;
+  padding: 16px 18px;
+  border-left: 5px solid var(--warning);
+  background: var(--warning-soft);
+  color: #4f3316;
+  font-size: 1.04rem;
+}
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #eef2f7; border-radius: 5px; padding: .12em .35em; font-size: .9em; }
+pre { overflow-x: auto; background: #111827; color: #e5e7eb; padding: 18px; border-radius: 10px; }
+pre code { background: transparent; padding: 0; color: inherit; }
+.table-wrap { overflow-x: auto; margin: 1.2em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: #eef3fa; }
+.evidence-boundary { margin: 0 0 24px; border: 1px solid #e6bd77; border-radius: 12px; padding: 16px 18px; background: var(--warning-soft); color: #4f3316; }
+.evidence-boundary b { display: block; margin-bottom: 4px; }
+.appendix { margin-top: 2.2em; }
+.appendix .notes > h1 { font-size: 1.25rem; margin-top: 1.2em; }
+.provenance { margin-top: 26px; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fafbfd; color: var(--muted); font-size: .9rem; }
+.provenance b { color: var(--ink); }
+@media (max-width: 880px) {
+  .verdict-grid { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: 1fr; }
+  .toc { position: static; max-height: none; }
+  .shell { padding: 18px 12px 44px; }
+  .hero { padding: 26px 22px; }
+  .report { padding: 24px 20px; }
+}
+@media print {
+  body { background: white; }
+  .shell { max-width: none; padding: 0; }
+  .hero { background: white; color: black; box-shadow: none; border: 1px solid #bbb; }
+  .toc { display: none; }
+  .layout { display: block; margin-top: 16px; }
+  .report { border: 0; box-shadow: none; padding: 0; }
+  a { color: black; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="hero">
+    <div class="eyebrow">Kept research finding · Stage 8</div>
+    <h1>Medium-Frequency Equity Signal Research</h1>
+    <p>A reviewer-ready record of the hypothesis, leakage controls, chronological tests,
+    implementation stress, baseline comparisons, negative evidence, and the decision that
+    follows.</p>
+    <div class="verdict-grid">
+      <div class="verdict-card"><b>Verdict</b>No robust evidence of a general OHLCV-only medium-frequency alpha.</div>
+      <div class="verdict-card"><b>Why it is kept</b>The broader-universe and baseline tests falsified the stronger claim.</div>
+      <div class="verdict-card"><b>Next gate</b>Better point-in-time data or a genuinely new economic mechanism.</div>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="toc" aria-label="Report contents">
+      <h2>Contents</h2>
+      <ol><li class="level-2"><a href="#1-research-question">1. Research question</a></li>
+<li class="level-2"><a href="#2-dataset-and-universe">2. Dataset and universe</a></li>
+<li class="level-3"><a href="#current-dataset">Current dataset</a></li>
+<li class="level-3"><a href="#data-quality-controls">Data-quality controls</a></li>
+<li class="level-3"><a href="#dataset-limitations">Dataset limitations</a></li>
+<li class="level-2"><a href="#3-hypotheses-tested">3. Hypotheses tested</a></li>
+<li class="level-3"><a href="#h1-short-term-reversal">H1: Short-term reversal</a></li>
+<li class="level-3"><a href="#h2-medium-term-momentum">H2: Medium-term momentum</a></li>
+<li class="level-3"><a href="#h3-volatility-adjusted-price-action">H3: Volatility-adjusted price action</a></li>
+<li class="level-3"><a href="#h4-liquidity-and-attention-proxies">H4: Liquidity and attention proxies</a></li>
+<li class="level-2"><a href="#4-model-stack">4. Model stack</a></li>
+<li class="level-3"><a href="#ridge-regression">Ridge regression</a></li>
+<li class="level-3"><a href="#random-forest">Random forest</a></li>
+<li class="level-3"><a href="#optional-pytorch-mlp">Optional PyTorch MLP</a></li>
+<li class="level-2"><a href="#5-evaluation-framework">5. Evaluation framework</a></li>
+<li class="level-2"><a href="#6-what-did-not-work">6. What did not work</a></li>
+<li class="level-3"><a href="#raw-one-day-return-as-a-standalone-signal">Raw one-day return as a standalone signal</a></li>
+<li class="level-3"><a href="#overemphasis-on-neural-modeling">Overemphasis on neural modeling</a></li>
+<li class="level-3"><a href="#pipeline-framing-without-research-decisions">Pipeline framing without research decisions</a></li>
+<li class="level-3"><a href="#volume-features-as-an-alpha-claim">Volume features as an alpha claim</a></li>
+<li class="level-2"><a href="#7-stage-by-stage-interpretation">7. Stage-by-stage interpretation</a></li>
+<li class="level-3"><a href="#stage-1-research-ownership-and-leakage-controls">Stage 1: Research ownership and leakage controls</a></li>
+<li class="level-3"><a href="#stage-2-real-data-workflow-boundary">Stage 2: Real-data workflow boundary</a></li>
+<li class="level-3"><a href="#stage-3-4-walk-forward-robustness">Stage 3/4: Walk-forward robustness</a></li>
+<li class="level-3"><a href="#stage-5-feature-family-walk-forward-ablation">Stage 5: Feature-family walk-forward ablation</a></li>
+<li class="level-3"><a href="#stage-6-cost-aware-diagnostics">Stage 6: Cost-aware diagnostics</a></li>
+<li class="level-3"><a href="#stage-7a-rebalance-frequency-and-turnover-reduction">Stage 7A: Rebalance-frequency and turnover reduction</a></li>
+<li class="level-3"><a href="#stage-7b-monthly-subperiod-robustness">Stage 7B: Monthly subperiod robustness</a></li>
+<li class="level-3"><a href="#stage-7c-exposure-and-baseline-diagnostics">Stage 7C: Exposure and baseline diagnostics</a></li>
+<li class="level-3"><a href="#stage-8-universe-and-exposure-robustness">Stage 8: Universe and exposure robustness</a></li>
+<li class="level-2"><a href="#8-current-conclusion">8. Current conclusion</a></li>
+<li class="level-2"><a href="#9-important-limitations">9. Important limitations</a></li>
+<li class="level-2"><a href="#10-next-research-directions">10. Next research directions</a></li><li class="level-2"><a href="#appendix-a-exact-run-config">Appendix A: exact run config</a></li><li class="level-2"><a href="#appendix-b-approved-decisions">Appendix B: approved decisions</a></li><li class="level-2"><a href="#appendix-c-artifact-provenance">Appendix C: artifact provenance</a></li></ol>
+    </nav>
+    <main class="report">
+      <aside class="evidence-boundary">
+        <b>Migration evidence boundary</b>
+        The pre-adaptation repository committed the qualitative Stage 8 interpretation
+        but not the generated Stage 8 metric tables in <code>outputs/</code>. This
+        artifact preserves the committed narrative, exact config, and approved decisions;
+        it does not reconstruct unavailable values.
+      </aside>
+      <h1 id="medium-frequency-equity-signal-research-case-study">Medium-Frequency Equity Signal Research Case Study<a class="anchor" href="#medium-frequency-equity-signal-research-case-study" aria-label="Link to section">#</a></h1>
+<h2 id="1-research-question">1. Research question<a class="anchor" href="#1-research-question" aria-label="Link to section">#</a></h2>
+<p>This case study asks whether simple public OHLCV-derived features contain medium-horizon cross-sectional information for liquid U.S. equities.</p>
+<p>The practical research question is:</p>
+<blockquote>If stocks are ranked using point-in-time price, volume, volatility, and liquidity features, do the resulting scores show persistent out-of-sample rank information and a cost-aware portfolio profile that survives robustness tests?</blockquote>
+<p>The answer is intentionally cautious. The project does not claim a deployable alpha signal. It documents a research process: define hypotheses, construct leakage-controlled data, test simple baselines, run chronological validation, measure cost and turnover sensitivity, compare against exposure and baseline explanations, and record negative evidence when the signal weakens.</p>
+<h2 id="2-dataset-and-universe">2. Dataset and universe<a class="anchor" href="#2-dataset-and-universe" aria-label="Link to section">#</a></h2>
+<h3 id="current-dataset">Current dataset<a class="anchor" href="#current-dataset" aria-label="Link to section">#</a></h3>
+<ul><li>Source: public OHLCV data through <code>yfinance</code>.</li><li>Primary universe: a small set of large, liquid U.S. equities in <code>projects/medium_frequency_ohlcv/configs/default.yaml</code>.</li><li>Stage 8 universe: a broader hand-defined sector/group mapping with 61 requested tickers.</li><li>Date range: configured in <code>projects/medium_frequency_ohlcv/configs/default.yaml</code>.</li><li>Target horizon: configurable, default 10 trading days.</li><li>Unit of observation: <code>(date, ticker)</code>.</li></ul>
+<h3 id="data-quality-controls">Data-quality controls<a class="anchor" href="#data-quality-controls" aria-label="Link to section">#</a></h3>
+<ul><li>Rows with missing adjusted close are dropped.</li><li>Features are built with lagged inputs to avoid same-day leakage.</li><li>Forward returns are computed within each ticker boundary.</li><li>Cross-sectional targets use stock forward return minus same-date cross-sectional mean.</li><li>Train, validation, and test splits are chronological rather than random.</li><li>Cross-sectional feature z-scores are clipped to reduce extreme outlier influence.</li><li>Synthetic data is used only for tests and smoke checks, not research evidence.</li></ul>
+<h3 id="dataset-limitations">Dataset limitations<a class="anchor" href="#dataset-limitations" aria-label="Link to section">#</a></h3>
+<p>This is not an institutional point-in-time database. The universe is hand-defined and not survivorship-free. Public OHLCV data is sufficient for a reproducible public research exercise, but not enough to claim production-quality signal evidence.</p>
+<h2 id="3-hypotheses-tested">3. Hypotheses tested<a class="anchor" href="#3-hypotheses-tested" aria-label="Link to section">#</a></h2>
+<h3 id="h1-short-term-reversal">H1: Short-term reversal<a class="anchor" href="#h1-short-term-reversal" aria-label="Link to section">#</a></h3>
+<p>Recent 5-day underperformance may mean-revert over the next 5-20 trading days if the move reflects temporary overreaction or liquidity pressure.</p>
+<p>Feature proxy: <code>reversal_5d</code>.</p>
+<h3 id="h2-medium-term-momentum">H2: Medium-term momentum<a class="anchor" href="#h2-medium-term-momentum" aria-label="Link to section">#</a></h3>
+<p>Recent 20-60 day outperformance may continue if the move reflects delayed information diffusion or persistent flows.</p>
+<p>Feature proxies: <code>momentum_20d</code>, <code>momentum_60d</code>.</p>
+<h3 id="h3-volatility-adjusted-price-action">H3: Volatility-adjusted price action<a class="anchor" href="#h3-volatility-adjusted-price-action" aria-label="Link to section">#</a></h3>
+<p>Raw return features may be less comparable across stocks with different volatility regimes. Volatility-adjusted momentum and reversal may produce more stable cross-sectional rankings.</p>
+<p>Feature proxies: <code>reversal_5d_vol_adj</code>, <code>momentum_20d_vol_adj</code>, <code>momentum_60d_vol_adj</code>.</p>
+<h3 id="h4-liquidity-and-attention-proxies">H4: Liquidity and attention proxies<a class="anchor" href="#h4-liquidity-and-attention-proxies" aria-label="Link to section">#</a></h3>
+<p>Volume and dollar-volume shocks may proxy for attention or information arrival, but OHLCV alone cannot distinguish news, earnings, index effects, or noise.</p>
+<p>Feature proxies: <code>volume_z_20d</code>, <code>dollar_volume_z_20d</code>, <code>liquidity_adjusted_momentum</code>.</p>
+<h2 id="4-model-stack">4. Model stack<a class="anchor" href="#4-model-stack" aria-label="Link to section">#</a></h2>
+<p>The model stack is deliberately simple.</p>
+<h3 id="ridge-regression">Ridge regression<a class="anchor" href="#ridge-regression" aria-label="Link to section">#</a></h3>
+<p>Used as an interpretable linear baseline. If linear features cannot produce stable rank information, more flexible models require strong justification.</p>
+<h3 id="random-forest">Random forest<a class="anchor" href="#random-forest" aria-label="Link to section">#</a></h3>
+<p>Used to test modest nonlinear interactions among momentum, reversal, volatility, and volume features.</p>
+<h3 id="optional-pytorch-mlp">Optional PyTorch MLP<a class="anchor" href="#optional-pytorch-mlp" aria-label="Link to section">#</a></h3>
+<p>Used as a compact neural baseline, not as the center of the project. The goal is not to make the pipeline appear complex; it is to check whether a small nonlinear model adds stable predictive value over simpler baselines.</p>
+<h2 id="5-evaluation-framework">5. Evaluation framework<a class="anchor" href="#5-evaluation-framework" aria-label="Link to section">#</a></h2>
+<p>The primary research metric is daily rank-IC between model score and future relative return. Rank-IC is appropriate because the problem is cross-sectional ranking rather than exact return prediction.</p>
+<p>The evaluation framework includes:</p>
+<ul><li>validation rank-IC for model selection;</li><li>test rank-IC for out-of-sample diagnostics;</li><li>signal decay across multiple horizons;</li><li>chronological walk-forward validation;</li><li>regime-sliced rank-IC diagnostics;</li><li>market-neutral long/short portfolio simulation;</li><li>transaction-cost and turnover sensitivity;</li><li>rebalance-frequency diagnostics;</li><li>monthly subperiod robustness;</li><li>exposure, ticker, group, and baseline comparisons;</li><li>broader-universe and group-neutral robustness tests.</li></ul>
+<h2 id="6-what-did-not-work">6. What did not work<a class="anchor" href="#6-what-did-not-work" aria-label="Link to section">#</a></h2>
+<p>This section is intentionally included. The project is meant to show the research path, including failed ideas and weakening evidence.</p>
+<h3 id="raw-one-day-return-as-a-standalone-signal">Raw one-day return as a standalone signal<a class="anchor" href="#raw-one-day-return-as-a-standalone-signal" aria-label="Link to section">#</a></h3>
+<p>Raw one-day return was too noisy to support a standalone signal claim. It remains useful only as a supporting feature.</p>
+<p>Decision: keep <code>ret_1d_lag1</code> as an input, not as the core hypothesis.</p>
+<h3 id="overemphasis-on-neural-modeling">Overemphasis on neural modeling<a class="anchor" href="#overemphasis-on-neural-modeling" aria-label="Link to section">#</a></h3>
+<p>A small PyTorch MLP can look sophisticated, but on a small OHLCV universe it does not automatically create better research evidence.</p>
+<p>Decision: treat the MLP as a comparison point, not the main claim.</p>
+<h3 id="pipeline-framing-without-research-decisions">Pipeline framing without research decisions<a class="anchor" href="#pipeline-framing-without-research-decisions" aria-label="Link to section">#</a></h3>
+<p>A fixed workflow is not enough. The important part is documenting why each test was added and what the result ruled out.</p>
+<p>Decision: keep the code reproducible and use reports/logs to document the human research decisions.</p>
+<h3 id="volume-features-as-an-alpha-claim">Volume features as an alpha claim<a class="anchor" href="#volume-features-as-an-alpha-claim" aria-label="Link to section">#</a></h3>
+<p>Volume z-score features are intuitive, but in this setup they are not enough to support a robust signal claim without richer event context.</p>
+<p>Decision: keep volume features as diagnostic inputs and avoid overstating them.</p>
+<h2 id="7-stage-by-stage-interpretation">7. Stage-by-stage interpretation<a class="anchor" href="#7-stage-by-stage-interpretation" aria-label="Link to section">#</a></h2>
+<h3 id="stage-1-research-ownership-and-leakage-controls">Stage 1: Research ownership and leakage controls<a class="anchor" href="#stage-1-research-ownership-and-leakage-controls" aria-label="Link to section">#</a></h3>
+<p>The first cleanup focused on correctness and research boundaries. Synthetic data was kept for tests and smoke checks only. The research path uses real public OHLCV data. Forward returns were audited to ensure labels are shifted within ticker boundaries.</p>
+<p>Main lesson: correctness and data provenance matter more than a polished result.</p>
+<h3 id="stage-2-real-data-workflow-boundary">Stage 2: Real-data workflow boundary<a class="anchor" href="#stage-2-real-data-workflow-boundary" aria-label="Link to section">#</a></h3>
+<p>The workflow was changed so real-data runs remain the primary path and synthetic data cannot silently become research evidence.</p>
+<p>Main lesson: a research report should always make clear whether results came from real public data or synthetic smoke-test data.</p>
+<h3 id="stage-3-4-walk-forward-robustness">Stage 3/4: Walk-forward robustness<a class="anchor" href="#stage-3-4-walk-forward-robustness" aria-label="Link to section">#</a></h3>
+<p>Walk-forward diagnostics tested whether the signal survived repeated chronological out-of-sample evaluation. The result was mixed. Model selection was unstable across folds, and validation performance did not reliably predict test performance.</p>
+<p>Main lesson: a single split was not enough to support a robust signal claim.</p>
+<h3 id="stage-5-feature-family-walk-forward-ablation">Stage 5: Feature-family walk-forward ablation<a class="anchor" href="#stage-5-feature-family-walk-forward-ablation" aria-label="Link to section">#</a></h3>
+<p>The volatility-adjusted price-action family had better average behavior than the raw price/volume family, but both families were positive in only part of the walk-forward sample.</p>
+<p>Main lesson: volatility-adjusted features were a better direction, but still not enough evidence for a stable alpha.</p>
+<h3 id="stage-6-cost-aware-diagnostics">Stage 6: Cost-aware diagnostics<a class="anchor" href="#stage-6-cost-aware-diagnostics" aria-label="Link to section">#</a></h3>
+<p>The selected long/short portfolio was tested across 0, 5, 10, and 25 bps transaction-cost assumptions. The signal was highly sensitive to trading costs; higher-cost assumptions weakened or erased the edge.</p>
+<p>Main lesson: turnover and implementation assumptions can dominate weak cross-sectional signal evidence.</p>
+<h3 id="stage-7a-rebalance-frequency-and-turnover-reduction">Stage 7A: Rebalance-frequency and turnover reduction<a class="anchor" href="#stage-7a-rebalance-frequency-and-turnover-reduction" aria-label="Link to section">#</a></h3>
+<p>Daily, weekly, biweekly, and monthly rebalancing were compared. Monthly rebalancing reduced turnover and preserved after-cost performance better than faster implementation schedules.</p>
+<p>Main lesson: slower implementation improved the strategy profile, so the next tests should focus on whether the monthly result is robust rather than adding model complexity.</p>
+<h3 id="stage-7b-monthly-subperiod-robustness">Stage 7B: Monthly subperiod robustness<a class="anchor" href="#stage-7b-monthly-subperiod-robustness" aria-label="Link to section">#</a></h3>
+<p>Monthly rebalancing was tested across the full sample, calendar-year slices, and first-half / second-half splits. The full-sample result was positive, but the strength was uneven across periods.</p>
+<p>Main lesson: monthly implementation was more credible than faster rebalancing, but still sample-sensitive.</p>
+<h3 id="stage-7c-exposure-and-baseline-diagnostics">Stage 7C: Exposure and baseline diagnostics<a class="anchor" href="#stage-7c-exposure-and-baseline-diagnostics" aria-label="Link to section">#</a></h3>
+<p>The monthly strategy was compared against exposure, ticker concentration, group concentration, long/short-leg behavior, equal-weight performance, simple 20-day momentum, and simple 20-day reversal.</p>
+<p>The selected monthly strategy beat simple momentum/reversal in the original small universe, but the equal-weight benchmark was strong and concentration concerns remained.</p>
+<p>Main lesson: the result could not be interpreted as clean general alpha without testing a broader universe and neutralized exposure construction.</p>
+<h3 id="stage-8-universe-and-exposure-robustness">Stage 8: Universe and exposure robustness<a class="anchor" href="#stage-8-universe-and-exposure-robustness" aria-label="Link to section">#</a></h3>
+<p>Stage 8 tested a broader sector-balanced universe and added a simple group-neutral construction.</p>
+<p>The broader-universe selected model did not survive cleanly. At 10 bps, the selected model was negative, while the equal-weight benchmark and simple momentum baseline were materially stronger. The group-neutral selected model was positive and reduced some concentration concerns, but it still did not beat equal-weight.</p>
+<p>Main lesson: the original result was likely universe-, sample-, and concentration-sensitive. The group-neutral result is useful as a diagnostic, but not strong enough to support a broad alpha claim.</p>
+<h2 id="8-current-conclusion">8. Current conclusion<a class="anchor" href="#8-current-conclusion" aria-label="Link to section">#</a></h2>
+<p>The strongest honest conclusion is:</p>
+<blockquote>The current feature set does not provide robust evidence of a general medium-frequency equity alpha. The original small-universe result weakened under broader-universe and baseline tests. The project is still useful because it demonstrates a disciplined research process that tries to invalidate the signal rather than only optimize it.</blockquote>
+<p>The most credible part of the project is the research workflow:</p>
+<ul><li>point-in-time feature construction;</li><li>explicit forward-return alignment checks;</li><li>real-data-first workflow discipline;</li><li>chronological validation and walk-forward testing;</li><li>model and feature-family comparison;</li><li>cost-aware portfolio diagnostics;</li><li>turnover and rebalance-frequency tests;</li><li>subperiod robustness checks;</li><li>exposure, ticker, group, and baseline diagnostics;</li><li>broader-universe and group-neutral robustness tests;</li><li>documentation of negative evidence.</li></ul>
+<h2 id="9-important-limitations">9. Important limitations<a class="anchor" href="#9-important-limitations" aria-label="Link to section">#</a></h2>
+<ul><li>Public OHLCV data is not institutional point-in-time data.</li><li>The universe is hand-defined and not survivorship-free.</li><li>Stage 8 group mapping is a coarse proxy, not a full sector or risk model.</li><li>Transaction costs are simplified and do not include market impact, borrow costs, or capacity constraints.</li><li>The portfolio construction is diagnostic, not production-grade.</li><li>Results depend heavily on sample period, universe definition, and rebalance assumptions.</li></ul>
+<h2 id="10-next-research-directions">10. Next research directions<a class="anchor" href="#10-next-research-directions" aria-label="Link to section">#</a></h2>
+<p>The next useful work should improve data quality and hypothesis quality before adding more model complexity:</p>
+<ol><li>Use a larger survivorship-controlled universe.</li><li>Add point-in-time sector, industry, and factor exposure data.</li><li>Add event/fundamental features such as earnings timing, revisions, or valuation signals.</li><li>Compare factor-neutral, industry-neutral, and market-neutral portfolio construction.</li><li>Add turnover constraints and richer transaction-cost assumptions.</li><li>Add capacity, borrow, and liquidity filters.</li><li>Preserve additional failed experiments so the research trail remains honest.</li></ol>
+      <section class="appendix">
+        <h2 id="appendix-a-exact-run-config">Appendix A: exact run config<a class="anchor" href="#appendix-a-exact-run-config">#</a></h2>
+        <p>The committed canonical config is embedded verbatim below.</p>
+        <pre data-language="yaml"><code>universe:
+  tickers: [AAPL, MSFT, NVDA, AMZN, META, GOOGL, TSLA, JPM, XOM, UNH, AVGO, COST, HD, MA, V]
+  start: &quot;2018-01-01&quot;
+  end: &quot;2025-12-31&quot;
+research:
+  horizon_days: 10
+  train_start: &quot;2018-01-01&quot;
+  validation_start: &quot;2022-01-01&quot;
+  test_start: &quot;2024-01-01&quot;
+  rebalance_frequency: &quot;W-FRI&quot;
+  rebalance_frequency_grid: [daily, weekly, biweekly, monthly]
+  long_quantile: 0.80
+  short_quantile: 0.20
+  transaction_cost_bps: 5
+  transaction_cost_bps_grid: [0, 5, 10, 25]
+  random_seed: 42
+  run_signal_decay: false
+  run_backtest: true
+  run_walk_forward: true
+  walk_forward_fold_months: 6
+  walk_forward_min_train_rows: 500
+  walk_forward_min_eval_rows: 30
+model:
+  include_pytorch: false
+  pytorch_epochs: 1
+  hidden_dim: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  max_pytorch_train_rows: 3000
+  random_forest_estimators: 30
+  random_forest_max_depth: 5
+report:
+  title: &quot;Medium-Frequency Equity Signal Research&quot;
+  author: &quot;Junwen Zheng&quot;
+stage8_universe_robustness:
+  enabled: true
+  universe_name: &quot;broader_sector_balanced_public_ohlcv&quot;
+  rebalance_frequency: monthly
+  cost_bps_grid: [0, 5, 10, 25]
+  long_quantile: 0.80
+  short_quantile: 0.20
+  min_available_tickers: 20
+  ticker_groups:
+    mega_cap_tech: [AAPL, MSFT, NVDA, AMZN, META, GOOGL, TSLA, AVGO]
+    broader_technology: [AMD, ORCL, CRM, ADBE, CSCO, IBM, INTC, QCOM]
+    financials: [JPM, BAC, GS, MS, V, MA, AXP, BLK]
+    healthcare: [UNH, JNJ, LLY, MRK, PFE, ABBV, TMO, ABT]
+    energy: [XOM, CVX, COP, SLB]
+    consumer: [COST, HD, WMT, MCD, NKE, SBUX, TGT]
+    industrials: [CAT, GE, BA, HON, UPS, RTX]
+    communications: [NFLX, DIS, CMCSA, TMUS]
+    utilities: [NEE, SO, DUK]
+    materials: [LIN, APD, FCX]
+    real_estate: [PLD, AMT]
+</code></pre>
+        <h2 id="appendix-b-approved-decisions">Appendix B: approved decisions<a class="anchor" href="#appendix-b-approved-decisions">#</a></h2>
+        <div class="notes"><h1 id="key-notes">Key notes<a class="anchor" href="#key-notes" aria-label="Link to section">#</a></h1>
+<p>Human-approved durable findings. Append-only.</p>
+<h2 id="2026-07-13-stage-8-conclusion-retained">2026-07-13 — Stage 8 conclusion retained<a class="anchor" href="#2026-07-13-stage-8-conclusion-retained" aria-label="Link to section">#</a></h2>
+<ul><li><strong>Finding:</strong> The original small-universe monthly strategy weakened materially on a</li></ul>
+<p>broader sector-balanced universe. At 10 bps, the selected broader-universe model was negative; equal weight and simple momentum were stronger. Group-neutral construction improved the selected model and reduced concentration concerns, but did not beat equal weight.</p>
+<ul><li><strong>Assumptions:</strong> Public <code>yfinance</code> OHLCV, hand-defined non-survivorship-free universe,</li></ul>
+<p>10-trading-day target horizon, chronological validation/test design, monthly selected implementation, and simplified transaction costs.</p>
+<ul><li><strong>Decision:</strong> Do not claim general tradable alpha. Keep the project active only for</li></ul>
+<p>stronger data, cleaner exposure control, or a genuinely new economic hypothesis.</p>
+<ul><li><strong>Limitations:</strong> Public data, hand-defined universe, coarse group mapping, simplified</li></ul>
+<p>costs, no borrow/capacity model, and sample dependence.</p>
+<ul><li><strong>Reference:</strong> <code>projects/medium_frequency_ohlcv/results/stage8_research_case_study.html</code></li></ul>
+<h2 id="2026-07-13-research-process-evidence-retained">2026-07-13 — Research-process evidence retained<a class="anchor" href="#2026-07-13-research-process-evidence-retained" aria-label="Link to section">#</a></h2>
+<ul><li><strong>Finding:</strong> The durable contribution is the falsification workflow: ticker-safe target</li></ul>
+<p>alignment, real-data-first execution, chronological and walk-forward validation, feature-family ablation, cost and turnover stress, subperiod checks, exposure and baseline comparisons, and preservation of negative evidence.</p>
+<ul><li><strong>Decision:</strong> Treat implementation quality as necessary but not sufficient. Future work</li></ul>
+<p>must begin from a stated mechanism and falsification criterion.</p>
+<ul><li><strong>Reference:</strong> <code>projects/medium_frequency_ohlcv/results/stage8_research_case_study.html</code></li></ul>
+<h2 id="2026-07-13-existing-stage-8-narrative-migrated-without-invented-metrics">2026-07-13 — Existing Stage 8 narrative migrated without invented metrics<a class="anchor" href="#2026-07-13-existing-stage-8-narrative-migrated-without-invented-metrics" aria-label="Link to section">#</a></h2>
+<ul><li><strong>Finding:</strong> The previous repository committed the qualitative Stage 8 interpretation</li></ul>
+<p>but not the generated Stage 8 metric tables under <code>outputs/</code>.</p>
+<ul><li><strong>Decision:</strong> The first self-contained HTML preserves the committed narrative, config,</li></ul>
+<p>and limitations. It does not reconstruct unavailable values. A future replacement may pin exact metrics only after rerunning the committed pipeline and human review.</p>
+<ul><li><strong>Limitation:</strong> This migration artifact is reviewer-readable but is not a substitute for</li></ul>
+<p>a frozen metric table from the original run.</p>
+<ul><li><strong>Reference:</strong> <code>projects/medium_frequency_ohlcv/results/stage8_research_case_study.html</code></li></ul></div>
+        <h2 id="appendix-c-artifact-provenance">Appendix C: artifact provenance<a class="anchor" href="#appendix-c-artifact-provenance">#</a></h2>
+        <div class="table-wrap"><table><thead><tr><th>Committed source</th><th>SHA-256</th></tr></thead><tbody>
+          <tr><td><code>projects/medium_frequency_ohlcv/research_report.md</code></td><td><code>db56956ca17ee842e8b4265d9c1724f5f946dec8f3fed76d1a66cd1f86b53544</code></td></tr>
+          <tr><td><code>projects/medium_frequency_ohlcv/configs/default.yaml</code></td><td><code>0ba370c3dacfff9693cf55e6aa61828fc683b89839f01e10148a0609b2bf9436</code></td></tr>
+          <tr><td><code>projects/medium_frequency_ohlcv/key_notes.md</code></td><td><code>8087f5f26b92c4d00fc4f5ad705dd76969d1ac6ca77dfc5f2c082027663cba4a</code></td></tr>
+        </tbody></table></div>
+      </section>
+      <aside class="provenance">
+        <b>Artifact contract.</b> This file is generated deterministically by
+        <code>projects/medium_frequency_ohlcv/helpers/build_stage8_report.py</code>.
+        It contains inline CSS and embedded committed evidence, with no remote scripts,
+        fonts, stylesheets, images, or data dependencies.
+      </aside>
+    </main>
+  </div>
+</div>
+</body>
+</html>
