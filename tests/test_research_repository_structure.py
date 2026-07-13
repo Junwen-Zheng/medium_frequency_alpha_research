@@ -64,10 +64,16 @@ def test_kept_report_is_self_contained_html() -> None:
     assert "<style>" in text.lower()
     assert "Stage 8" in text
     assert "does not provide robust evidence" in text
-    assert "Migration evidence boundary" in text
+    assert "Evidence boundary" in text
     assert "does not reconstruct unavailable values" in text
-    assert "Appendix A: exact run config" in text
-    assert "stage8_universe_robustness:" in text
+    assert "Evidence summary" in text
+    assert text.count("<table") >= 2
+
+    # The reviewer artifact is intentionally concise. Full config and long notes remain
+    # in linked committed source files rather than being pasted into the HTML.
+    assert "Appendix A: exact run config" not in text
+    assert "stage8_universe_robustness:" not in text
+    assert text.count("<h2") <= 6
 
     patterns = [
         r"<script[^>]+src=[\"\'](?:https?:)?//",

@@ -29,10 +29,16 @@ current result is unattractive.
 
 A finding is kept only on explicit human approval. Keeping it requires both:
 
-- a self-contained HTML report under `projects/<name>/results/` that embeds the exact
-  run config, data provenance, important metric tables, failures, and limitations; and
+- a self-contained HTML report under `projects/<name>/results/` that is concise and
+  reviewer-first: lead with key plots, statistics, and tables, then give only the short
+  reasoning, limitations, and decision needed to interpret them; and
 - an append-only entry in `projects/<name>/key_notes.md` that states the finding,
   assumptions, important numbers, limitations, and report path.
+
+Keep exact configs, long methodology, and detailed logs in committed project files and
+link them from the report. Do not duplicate them into the main report unless a reviewer
+needs the content to interpret the finding. Self-contained means the finding is readable
+without running code, not that every supporting file must be pasted into one HTML page.
 
 A killed hypothesis is eligible to be kept when it materially narrows the search space.
 An exploratory CSV or generated Markdown file is not, by itself, a kept finding. Never

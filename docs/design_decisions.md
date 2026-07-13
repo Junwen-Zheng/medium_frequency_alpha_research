@@ -25,7 +25,9 @@ record rather than a dump of every run.
 A kept result is committed as self-contained HTML under the project's `results/`.
 Reviewers can clone the repository and inspect findings immediately with no environment,
 data download, or execution. The HTML remains regenerable from committed source and
-project helpers.
+project helpers. Self-contained does not mean exhaustive: the report should optimize for
+reviewer scan time, using key plots, statistics, and tables plus short reasoning and
+conclusions. Full configs and long methodology stay in linked committed project files.
 
 ## config-is-data
 
