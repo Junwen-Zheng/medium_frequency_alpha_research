@@ -1,125 +1,91 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-approval-status="pending">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Concise Stage 8 medium-frequency equity signal research finding">
-<title>Medium-Frequency Equity Signal Research — Stage 8</title>
+<meta name="description" content="Draft Stage 8 evidence review generated from frozen real-data outputs">
+<title>Medium-Frequency Equity Signal Research — Stage 8 Evidence Review</title>
 <style>
-:root {
-  color-scheme: light;
-  --ink: #172033;
-  --muted: #5e6a7d;
-  --line: #d9e0ea;
-  --paper: #ffffff;
-  --canvas: #f3f6fa;
-  --accent: #174ea6;
-  --warning: #8a4b08;
-  --warning-soft: #fff4df;
-  --good: #17623b;
-  --good-soft: #e6f4ea;
-  --weak: #8a4b08;
-  --weak-soft: #fff4df;
-  --bad: #9c2f2f;
-  --bad-soft: #fdecec;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  line-height: 1.55;
-}
-a { color: var(--accent); }
-.shell { max-width: 980px; margin: 0 auto; padding: 28px 20px 56px; }
-.hero {
-  background: linear-gradient(135deg, #132a4f, #174ea6);
-  color: white;
-  border-radius: 16px;
-  padding: 28px 32px;
-  box-shadow: 0 16px 44px rgba(19, 42, 79, .16);
-}
-.hero .eyebrow { text-transform: uppercase; letter-spacing: .13em; font-size: .74rem; opacity: .82; }
-.hero h1 { margin: 7px 0 9px; font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.08; }
-.hero p { margin: 0; max-width: 760px; opacity: .94; }
-.evidence-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
-.evidence-step { border-radius: 10px; padding: 12px 13px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); }
-.evidence-step b { display: block; margin-bottom: 2px; }
-.evidence-step span { font-size: .86rem; opacity: .9; }
-.report { margin-top: 22px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 30px clamp(20px, 5vw, 48px); box-shadow: 0 8px 26px rgba(23,32,51,.05); }
-.report > h1:first-child { display: none; }
-h1, h2, h3 { line-height: 1.24; }
-h2 { margin: 1.8em 0 .55em; padding-top: .25em; border-top: 1px solid var(--line); font-size: 1.38rem; }
-h2:first-of-type { margin-top: 0; border-top: 0; padding-top: 0; }
-.anchor { opacity: 0; margin-left: .35em; text-decoration: none; font-weight: 400; }
-h2:hover .anchor, h3:hover .anchor { opacity: .5; }
-p { margin: .65em 0; }
-ul, ol { padding-left: 1.25em; }
-li { margin: .3em 0; }
-blockquote { margin: .9em 0; padding: 14px 16px; border-left: 5px solid var(--bad); background: var(--bad-soft); color: #612323; font-size: 1.05rem; font-weight: 650; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #eef2f7; border-radius: 5px; padding: .1em .32em; font-size: .9em; }
-.table-wrap { overflow-x: auto; margin: .85em 0 1.15em; }
-table { border-collapse: collapse; width: 100%; font-size: .92rem; }
-th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
-th { background: #eef3fa; }
-.provenance { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: .84rem; }
-.provenance p { margin: .35em 0; }
-.hashes { display: grid; gap: 4px; margin-top: 8px; }
-.hashes code { overflow-wrap: anywhere; }
-@media (max-width: 720px) {
-  .evidence-strip { grid-template-columns: 1fr 1fr; }
-  .shell { padding: 14px 10px 36px; }
-  .hero { padding: 23px 19px; }
-  .report { padding: 23px 18px; }
-}
-@media print {
-  body { background: white; }
-  .shell { max-width: none; padding: 0; }
-  .hero { background: white; color: black; box-shadow: none; border: 1px solid #bbb; }
-  .report { border: 0; box-shadow: none; padding: 0; }
-  a { color: black; text-decoration: none; }
-}
+:root { color-scheme: light; --ink:#172033; --muted:#5e6a7d; --line:#d9e0ea; --paper:#fff; --canvas:#f3f6fa; --accent:#174ea6; --accent2:#3977d5; --warn:#8a4b08; --warn-soft:#fff4df; --bad:#a33a3a; --good:#1f6f4a; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--canvas); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.52; }
+.shell { max-width:1040px; margin:0 auto; padding:24px 18px 54px; }
+.hero { background:linear-gradient(135deg,#132a4f,#174ea6); color:#fff; border-radius:16px; padding:28px 32px; box-shadow:0 16px 44px rgba(19,42,79,.16); }
+.eyebrow { text-transform:uppercase; letter-spacing:.13em; font-size:.74rem; opacity:.85; }
+.hero h1 { margin:7px 0 9px; font-size:clamp(1.9rem,5vw,3rem); line-height:1.08; }
+.hero p { margin:0; max-width:850px; }
+.badge { display:inline-block; margin-top:16px; padding:7px 11px; border-radius:999px; background:var(--warn-soft); color:#6d3b06; font-weight:700; font-size:.88rem; }
+.cards { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:18px; }
+.card { border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.1); border-radius:10px; padding:12px 13px; }
+.card b { display:block; font-size:1.15rem; } .card span { font-size:.82rem; opacity:.9; }
+.report { margin-top:22px; background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:30px clamp(20px,5vw,48px); box-shadow:0 8px 26px rgba(23,32,51,.05); }
+h2 { margin:1.75em 0 .65em; border-top:1px solid var(--line); padding-top:1.05em; font-size:1.38rem; } h2:first-child { margin-top:0; border-top:0; padding-top:0; }
+p { margin:.65em 0; } ul { padding-left:1.25em; } li { margin:.3em 0; }
+.callout { border-left:5px solid var(--warn); background:var(--warn-soft); padding:14px 16px; font-weight:620; color:#563006; }
+.table-wrap { overflow-x:auto; margin:.85em 0 1.15em; } table { border-collapse:collapse; width:100%; font-size:.91rem; } th,td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; } th { background:#eef3fa; }
+.chart { margin:18px 0 22px; border:1px solid var(--line); border-radius:12px; padding:14px; background:#fbfcfe; } .chart svg { display:block; width:100%; height:auto; } .chart .zero { stroke:#8b95a5; stroke-width:1; stroke-dasharray:4 4; } .chart .bar.positive { fill:var(--accent2); } .chart .bar.negative { fill:var(--bad); } .chart .label { font-size:14px; fill:var(--ink); } .chart .value { font-size:13px; font-weight:700; fill:var(--ink); } figcaption { color:var(--muted); font-size:.86rem; margin-top:8px; }
+.provenance { margin-top:24px; border-top:1px solid var(--line); padding-top:16px; color:var(--muted); font-size:.82rem; } .hashes { display:grid; gap:4px; margin-top:8px; } code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:#eef2f7; border-radius:5px; padding:.1em .32em; overflow-wrap:anywhere; }
+@media(max-width:760px) { .cards { grid-template-columns:1fr 1fr; } .shell { padding:12px 8px 36px; } .hero { padding:22px 18px; } .report { padding:22px 16px; } }
+@media print { body { background:#fff; } .shell { max-width:none; padding:0; } .hero { background:#fff; color:#000; box-shadow:none; border:1px solid #bbb; } .report { border:0; box-shadow:none; padding:0; } }
 </style>
 </head>
 <body>
 <div class="shell">
-  <header class="hero">
-    <div class="eyebrow">Kept negative finding · Stage 8</div>
-    <h1>Medium-Frequency Equity Signal Research</h1>
-    <p>A compact reviewer record of the decisive tests, what weakened, and the research decision.</p>
-    <div class="evidence-strip" aria-label="Research evidence progression">
-      <div class="evidence-step"><b>Correctness</b><span>Leakage and data-mode controls passed</span></div>
-      <div class="evidence-step"><b>Stability</b><span>Walk-forward evidence mixed</span></div>
-      <div class="evidence-step"><b>Implementation</b><span>Monthly profile most credible</span></div>
-      <div class="evidence-step"><b>Robustness</b><span>Broad alpha claim rejected</span></div>
-    </div>
-  </header>
-  <main class="report">
-    <h1 id="medium-frequency-equity-signal-research">Medium-Frequency Equity Signal Research<a class="anchor" href="#medium-frequency-equity-signal-research" aria-label="Link to section">#</a></h1>
-<h2 id="verdict">Verdict<a class="anchor" href="#verdict" aria-label="Link to section">#</a></h2>
-<blockquote>The current OHLCV feature set does not provide robust evidence of a general medium-frequency equity alpha.</blockquote>
-<p>The original small-universe monthly result weakened under broader-universe, baseline, and exposure tests. The useful result is the falsification record: the pipeline found a promising profile, then showed where it failed.</p>
-<h2 id="evidence-boundary">Evidence boundary<a class="anchor" href="#evidence-boundary" aria-label="Link to section">#</a></h2>
-<p>The pre-adaptation repository committed the qualitative Stage 8 interpretation but not the generated Stage 8 metric tables under <code>outputs/</code>. This report uses only statements supported by committed code, config, and narrative. It does not reconstruct unavailable values or draw charts from missing numbers.</p>
-<h2 id="research-setup">Research setup<a class="anchor" href="#research-setup" aria-label="Link to section">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>Item</th><th>Committed setup</th></tr></thead><tbody><tr><td>Data</td><td>Public <code>yfinance</code> OHLCV; real-data-first workflow</td></tr><tr><td>Primary universe</td><td>15 large, liquid U.S. equities</td></tr><tr><td>Stage 8 robustness universe</td><td>61 requested tickers across hand-defined groups</td></tr><tr><td>Target</td><td>10-trading-day forward relative return</td></tr><tr><td>Validation</td><td>Chronological train/validation/test plus walk-forward folds</td></tr><tr><td>Models</td><td>Ridge, random forest, optional small PyTorch MLP</td></tr><tr><td>Final implementation tested</td><td>Monthly rebalance</td></tr><tr><td>Cost grid</td><td>0, 5, 10, and 25 bps</td></tr></tbody></table></div>
-<h2 id="evidence-summary">Evidence summary<a class="anchor" href="#evidence-summary" aria-label="Link to section">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>Test</th><th>Observation</th><th>Research implication</th></tr></thead><tbody><tr><td>Leakage and data boundary</td><td>Forward returns are computed within ticker; synthetic data is restricted to tests and smoke runs.</td><td>The remaining weakness is not explained by an obvious label-alignment or data-mode error.</td></tr><tr><td>Walk-forward stability</td><td>Model selection and out-of-sample behavior were mixed across folds.</td><td>A single split was not sufficient evidence.</td></tr><tr><td>Feature-family ablation</td><td>Volatility-adjusted price action looked better than raw price/volume features, but was not consistently positive.</td><td>Prefer the adjusted family, but do not claim stable alpha.</td></tr><tr><td>Costs and rebalance frequency</td><td>Faster trading was cost-sensitive; monthly rebalancing produced the most credible implementation profile.</td><td>Test robustness of the slower profile rather than add model complexity.</td></tr><tr><td>Subperiod and exposure checks</td><td>The original monthly result was positive but uneven, with concentration and equal-weight concerns.</td><td>The result required broader-universe and neutralization tests.</td></tr><tr><td>Broader universe at 10 bps</td><td>The selected model was negative; equal weight and simple momentum were stronger.</td><td>The original result did not generalize cleanly.</td></tr><tr><td>Group-neutral construction at 10 bps</td><td>The selected model became positive, but remained below equal weight.</td><td>Neutralization helped diagnostically, not enough to support a broad alpha claim.</td></tr></tbody></table></div>
-<h2 id="decision">Decision<a class="anchor" href="#decision" aria-label="Link to section">#</a></h2>
-<ul><li><strong>Reject:</strong> a general tradable-alpha claim for the current OHLCV-only feature set.</li><li><strong>Keep:</strong> the research workflow and negative Stage 8 result as evidence of disciplined falsification.</li><li><strong>Next gate:</strong> stronger point-in-time data, cleaner exposure controls, or a genuinely new economic mechanism.</li></ul>
-<h2 id="limitations">Limitations<a class="anchor" href="#limitations" aria-label="Link to section">#</a></h2>
-<ul><li>Public OHLCV is not an institutional point-in-time database.</li><li>The universe is hand-defined and not survivorship-free.</li><li>Group labels are a coarse proxy, not a full risk model.</li><li>Costs omit market impact, borrow, and capacity constraints.</li><li>Portfolio construction is diagnostic rather than production-grade.</li><li>Exact Stage 8 metric tables from the original run were not committed.</li></ul>
-    <footer class="provenance">
-      <p><strong>Artifact contract.</strong> Deterministically generated with inline CSS and no remote assets. Full config and durable decision notes remain in the committed project files rather than being duplicated here.</p>
-      <p>Sources: <code>projects/medium_frequency_ohlcv/research_report.md</code>, <code>projects/medium_frequency_ohlcv/configs/default.yaml</code>, and <code>projects/medium_frequency_ohlcv/key_notes.md</code>.</p>
-      <div class="hashes">
-        <div>Report source SHA-256: <code>bdee00fbe7d86c63d52208ab9a9b449e796d6b42215ea4ec7e08aa2123eeeb2c</code></div>
-        <div>Config SHA-256: <code>0ba370c3dacfff9693cf55e6aa61828fc683b89839f01e10148a0609b2bf9436</code></div>
-        <div>Key notes SHA-256: <code>8087f5f26b92c4d00fc4f5ad705dd76969d1ac6ca77dfc5f2c082027663cba4a</code></div>
-      </div>
-    </footer>
-  </main>
+<header class="hero">
+  <div class="eyebrow">Stage 8 · frozen real-data evidence</div>
+  <h1>Medium-Frequency Equity Signal Research</h1>
+  <p>A concise evidence review built directly from committed CSV/JSON outputs. It is deliberately marked pending until the human approves or amends the interpretation.</p>
+  <div class="badge">Pending human approval — not a retained finding</div>
+  <div class="cards" aria-label="Key evidence">
+    <div class="card"><b data-metric="broader-selected-return-card">22.43%</b><span>Broader model return · 10 bps</span></div>
+    <div class="card"><b data-metric="broader-selected-sharpe-card">1.051</b><span>Broader model Sharpe · 10 bps</span></div>
+    <div class="card"><b data-metric="group-neutral-return-card">9.88%</b><span>Group-neutral return · 10 bps</span></div>
+    <div class="card"><b data-metric="walk-selected-best-card">1/4</b><span>Selected model best/tied folds</span></div>
+  </div>
+</header>
+<main class="report">
+<h2>Working interpretation</h2>
+<p class="callout">The strategy produced positive after-cost performance in this frozen sample, including the 61-stock broader universe (22.43% annualized, Sharpe 1.051 at 10 bps) and the group-neutral variant (9.88%, Sharpe 0.761). However, the current evidence is insufficient to claim robust or generalizable alpha. In the four-fold walk-forward exercise, model-selection diagnostics were unfavorable; the long-only equal-weight reference had higher risk-adjusted performance (Sharpe 1.312); monthly performance deteriorated sharply between 2024 (1.761 Sharpe) and 2025 (0.107 Sharpe); and neutralization materially reduced both return and Sharpe, consistent with material exposure sensitivity.</p>
+
+<h2>After-cost performance and benchmarks</h2>
+<div class="table-wrap"><table><thead><tr><th>Strategy at 10 bps</th><th>Annualized return</th><th>Sharpe</th><th>Max drawdown</th></tr></thead><tbody><tr><td>15-stock monthly model</td><td data-metric="small-selected-return-10bps">32.50%</td><td data-metric="small-selected-sharpe-10bps">0.857</td><td>-34.44%</td></tr><tr><td>15-stock equal weight</td><td>32.69%</td><td data-metric="small-equal-sharpe-10bps">1.694</td><td>-20.45%</td></tr><tr><td>61-stock monthly model</td><td data-metric="broader-selected-return-10bps">22.43%</td><td data-metric="broader-selected-sharpe-10bps">1.051</td><td>-16.19%</td></tr><tr><td>61-stock simple momentum</td><td>19.28%</td><td data-metric="broader-momentum-sharpe-10bps">1.064</td><td>-12.63%</td></tr><tr><td>61-stock equal weight</td><td>19.78%</td><td data-metric="broader-equal-sharpe-10bps">1.312</td><td>-18.33%</td></tr></tbody></table></div>
+<p>The broader model had higher annualized return than equal weight and simple momentum, but equal weight had the highest Sharpe and simple momentum had a nearly identical Sharpe. Benchmark-relative evidence is therefore mixed rather than uniformly strong or weak.</p>
+<p><em>Equal weight is a long-only reference rather than a like-for-like long-short benchmark.</em></p>
+<div class="table-wrap"><table><thead><tr><th>Broader-universe construction at 10 bps</th><th>Return</th><th>Sharpe</th><th>Beta to equal weight</th><th>Mega-cap-tech abs. weight</th></tr></thead><tbody><tr><td>Selected model</td><td>22.43%</td><td>1.051</td><td data-metric="broader-beta-10bps">0.758</td><td data-metric="mega-cap-abs-weight">30.03%</td></tr><tr><td>Group-neutral selected model</td><td data-metric="group-neutral-return-10bps">9.88%</td><td data-metric="group-neutral-sharpe-10bps">0.761</td><td>0.417</td><td>23.98%</td></tr><tr><td>Equal weight</td><td>19.78%</td><td>1.312</td><td>1.000</td><td>0.00%</td></tr></tbody></table></div>
+<p>Neutralization reduced beta and mega-cap-technology weight, but it also reduced annualized return and Sharpe. The reduction is consistent with material exposure sensitivity; the table does not prove that all performance is exposure-driven.</p>
+
+<h2>Implementation sensitivity</h2>
+<figure class="chart"><svg viewBox="0 0 820 274" role="img" aria-labelledby="net-annualized-return-by-rebalance-frequency-at-10-bps-title net-annualized-return-by-rebalance-frequency-at-10-bps-desc"><title id="net-annualized-return-by-rebalance-frequency-at-10-bps-title">Net annualized return by rebalance frequency at 10 bps</title><desc id="net-annualized-return-by-rebalance-frequency-at-10-bps-desc">Biweekly was the strongest tested schedule ex post; daily was negative after costs. This comparison does not constitute fresh-holdout selection.</desc><line x1="403.1" y1="36" x2="403.1" y2="256" class="zero"/><text x="8" y="70" class="label">Daily</text><rect x="220.0" y="54" width="183.1" height="24" rx="4" class="bar negative"/><text x="212.0" y="70" text-anchor="end" class="value">-24.71%</text><text x="8" y="118" class="label">Weekly</text><rect x="403.1" y="102" width="116.5" height="24" rx="4" class="bar positive"/><text x="527.6" y="118" text-anchor="start" class="value">15.72%</text><text x="8" y="166" class="label">Biweekly</text><rect x="403.1" y="150" width="386.9" height="24" rx="4" class="bar positive"/><text x="798.0" y="166" text-anchor="start" class="value">52.21%</text><text x="8" y="214" class="label">Monthly</text><rect x="403.1" y="198" width="240.9" height="24" rx="4" class="bar positive"/><text x="651.9" y="214" text-anchor="start" class="value">32.50%</text></svg><figcaption>Biweekly was the strongest tested schedule ex post; daily was negative after costs. This comparison does not constitute fresh-holdout selection.</figcaption></figure>
+<p>Biweekly was the strongest tested schedule at 10 bps, while daily trading was negative after costs. Because the frequency comparison uses the same sample, the biweekly result should be treated as a hypothesis for a fresh holdout—not as a validated implementation choice.</p>
+
+<h2>Selection and temporal stability</h2>
+<div class="table-wrap"><table><thead><tr><th>Walk-forward diagnostic</th><th>Value</th><th>Interpretation</th></tr></thead><tbody><tr><td>Mean selected test Rank IC</td><td data-metric="walk-mean-test-rank-ic">0.0095</td><td>Small positive average</td></tr><tr><td>Positive test folds</td><td data-metric="walk-positive-folds">3/4</td><td>One fold remained negative</td></tr><tr><td>Validation/test Rank-IC correlation</td><td data-metric="walk-validation-test-correlation">-0.9999</td><td>Adverse four-fold diagnostic; too few folds for a stable correlation estimate</td></tr><tr><td>Selected model best or tied</td><td data-metric="walk-selected-best-rate">1/4</td><td>Selection rule rarely chose the ex-post best model</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Feature family</th><th>Mean test Rank IC</th><th>Positive folds</th><th>Validation/test correlation</th></tr></thead><tbody><tr><td>Volatility-adjusted price action</td><td>0.0145</td><td>3/4</td><td>-0.756</td></tr><tr><td>Raw price/volume</td><td>0.0049</td><td>3/4</td><td>-0.678</td></tr></tbody></table></div>
+<figure class="chart"><svg viewBox="0 0 820 274" role="img" aria-labelledby="monthly-strategy-sharpe-by-subperiod-at-10-bps-title monthly-strategy-sharpe-by-subperiod-at-10-bps-desc"><title id="monthly-strategy-sharpe-by-subperiod-at-10-bps-title">Monthly strategy Sharpe by subperiod at 10 bps</title><desc id="monthly-strategy-sharpe-by-subperiod-at-10-bps-desc">Risk-adjusted performance was concentrated in the earlier subperiod and was near zero in the later subperiod.</desc><line x1="220.0" y1="36" x2="220.0" y2="256" class="zero"/><text x="8" y="70" class="label">2024</text><rect x="220.0" y="54" width="510.4" height="24" rx="4" class="bar positive"/><text x="738.4" y="70" text-anchor="start" class="value">1.761</text><text x="8" y="118" class="label">2025</text><rect x="220.0" y="102" width="31.1" height="24" rx="4" class="bar positive"/><text x="259.1" y="118" text-anchor="start" class="value">0.107</text><text x="8" y="166" class="label">First half</text><rect x="220.0" y="150" width="570.0" height="24" rx="4" class="bar positive"/><text x="798.0" y="166" text-anchor="start" class="value">1.966</text><text x="8" y="214" class="label">Second half</text><rect x="220.0" y="198" width="4.4" height="24" rx="4" class="bar positive"/><text x="232.4" y="214" text-anchor="start" class="value">0.015</text></svg><figcaption>Risk-adjusted performance was concentrated in the earlier subperiod and was near zero in the later subperiod.</figcaption></figure>
+<p>The adverse validation/test diagnostics and sharp deterioration from 2024 to 2025 are the main reasons not to promote the sampled positive backtest into a robust or generalizable alpha claim.</p>
+
+<h2>Decision gate and limitations</h2>
+<ul>
+  <li><strong>Do not claim:</strong> robust, general, or production-ready alpha.</li>
+  <li><strong>Approval status:</strong> no durable Stage 8 finding is recorded in <code>key_notes.md</code>.</li>
+  <li><strong>Next acceptable gate:</strong> fresh holdout evidence, stronger point-in-time data, and cleaner factor/industry controls.</li>
+  <li>Public OHLCV is not an institutional point-in-time source; the hand-defined universe is not survivorship-free.</li>
+  <li>Group mapping is coarse, and costs omit market impact, borrow, and capacity.</li>
+  <li>Rebalance and neutralization comparisons are in-sample robustness diagnostics.</li>
+</ul>
+
+<footer class="provenance">
+  <p><strong>Evidence contract.</strong> The builder verifies <code>SHA256SUMS</code>, requires <code>data_mode=real_public_ohlcv</code>, and fails if any required evidence file is missing, empty, synthetic, or modified.</p>
+  <p>Snapshot: 30,150 rows, 15 primary-universe tickers, and 61 available Stage 8 tickers. Displayed statistics are generated from <code>projects/medium_frequency_ohlcv/results/evidence/</code>.</p>
+  <div class="hashes">
+    <div>Evidence manifest SHA-256: <code>a8f1053173bd7e24c3410137ca7b4bfad69027ad6955dbea2a4a11186d2c83db</code></div>
+    <div>Config SHA-256: <code>0ba370c3dacfff9693cf55e6aa61828fc683b89839f01e10148a0609b2bf9436</code></div>
+    <div>Generated Markdown SHA-256: <code>627037082cc799805668ae69a6b4e04ef717dac4da54dc8b98ceb1eca16651c5</code></div>
+    <div>Key-notes SHA-256: <code>a3ca797f5882f05f3565893279cb97874f9ad63268e829208ba115f1272873c0</code></div>
+    <div>Builder SHA-256: <code>038ccf64848ce69bea63cd80fa918b23e91941139d0054a89a59902beefb69c2</code></div>
+  </div>
+</footer>
+</main>
 </div>
 </body>
 </html>

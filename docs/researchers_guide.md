@@ -27,12 +27,15 @@ current result is unattractive.
 
 ## Keeping a finding
 
-A finding is kept only on explicit human approval. Keeping it requires both:
+A finding is kept only on explicit human approval. Before approval, a draft pull request
+may contain a checksummed evidence snapshot and a self-contained HTML report only when the
+report is clearly labelled **pending human approval** and `key_notes.md` does not present
+it as durable. Keeping the finding then requires both:
 
 - a self-contained HTML report under `projects/<name>/results/` that is concise and
   reviewer-first: lead with key plots, statistics, and tables, then give only the short
   reasoning, limitations, and decision needed to interpret them; and
-- an append-only entry in `projects/<name>/key_notes.md` that states the finding,
+- an append-only entry in `projects/<name>/key_notes.md` that states the approved finding,
   assumptions, important numbers, limitations, and report path.
 
 Keep exact configs, long methodology, and detailed logs in committed project files and
@@ -41,8 +44,10 @@ needs the content to interpret the finding. Self-contained means the finding is 
 without running code, not that every supporting file must be pasted into one HTML page.
 
 A killed hypothesis is eligible to be kept when it materially narrows the search space.
-An exploratory CSV or generated Markdown file is not, by itself, a kept finding. Never
-reconstruct a missing number from memory or prose; preserve the gap and narrow the claim.
+An exploratory CSV or generated Markdown file is not, by itself, a kept finding. Freeze
+only the evidence required for review, record its checksums, and make the report builder
+fail on missing, modified, or synthetic evidence. Never reconstruct a missing number from
+memory or prose; preserve the gap and narrow the claim.
 
 ## Reviewing a report
 

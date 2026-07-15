@@ -1,51 +1,45 @@
-# Medium-Frequency Equity Signal Research
+# Medium-Frequency Equity Signal Research — Stage 8
 
-## Verdict
+> **Draft evidence review — pending human approval.** This is not yet a retained finding in `key_notes.md`.
 
-> The current OHLCV feature set does not provide robust evidence of a general medium-frequency equity alpha.
+## Working interpretation
 
-The original small-universe monthly result weakened under broader-universe, baseline, and exposure tests. The useful result is the falsification record: the pipeline found a promising profile, then showed where it failed.
+The strategy produced positive after-cost performance in this frozen sample, including the 61-stock broader universe (22.43% annualized, Sharpe 1.051 at 10 bps) and the group-neutral variant (9.88%, Sharpe 0.761). However, the current evidence is insufficient to claim robust or generalizable alpha. In the four-fold walk-forward exercise, model-selection diagnostics were unfavorable; the long-only equal-weight reference had higher risk-adjusted performance (Sharpe 1.312); monthly performance deteriorated sharply between 2024 (1.761 Sharpe) and 2025 (0.107 Sharpe); and neutralization materially reduced both return and Sharpe, consistent with material exposure sensitivity.
 
-## Evidence boundary
+## Decisive statistics
 
-The pre-adaptation repository committed the qualitative Stage 8 interpretation but not the generated Stage 8 metric tables under `outputs/`. This report uses only statements supported by committed code, config, and narrative. It does not reconstruct unavailable values or draw charts from missing numbers.
+| Test | Annualized return | Sharpe | Key comparison |
+|---|---:|---:|---|
+| Original 15-stock monthly model, 10 bps | 32.50% | 0.857 | Equal-weight Sharpe 1.694 |
+| Broader 61-stock monthly model, 10 bps | 22.43% | 1.051 | Equal-weight Sharpe 1.312; momentum Sharpe 1.064 |
+| Group-neutral broader model, 10 bps | 9.88% | 0.761 | Return and Sharpe both lower than the unneutralized model |
 
-## Research setup
+| Walk-forward selection diagnostic | Value |
+|---|---:|
+| Mean selected test Rank IC | 0.0095 |
+| Positive test folds | 3/4 |
+| Validation/test Rank-IC correlation | -0.9999 |
+| Selected model best or tied | 1/4 |
 
-| Item | Committed setup |
-|---|---|
-| Data | Public `yfinance` OHLCV; real-data-first workflow |
-| Primary universe | 15 large, liquid U.S. equities |
-| Stage 8 robustness universe | 61 requested tickers across hand-defined groups |
-| Target | 10-trading-day forward relative return |
-| Validation | Chronological train/validation/test plus walk-forward folds |
-| Models | Ridge, random forest, optional small PyTorch MLP |
-| Final implementation tested | Monthly rebalance |
-| Cost grid | 0, 5, 10, and 25 bps |
+## Implementation and subperiod sensitivity
 
-## Evidence summary
+At 10 bps, the strongest tested rebalance schedule was biweekly (52.21%, Sharpe 1.455), not monthly (32.50%, Sharpe 0.857). This is an ex-post sensitivity result, not a fresh-holdout selection decision.
 
-| Test | Observation | Research implication |
-|---|---|---|
-| Leakage and data boundary | Forward returns are computed within ticker; synthetic data is restricted to tests and smoke runs. | The remaining weakness is not explained by an obvious label-alignment or data-mode error. |
-| Walk-forward stability | Model selection and out-of-sample behavior were mixed across folds. | A single split was not sufficient evidence. |
-| Feature-family ablation | Volatility-adjusted price action looked better than raw price/volume features, but was not consistently positive. | Prefer the adjusted family, but do not claim stable alpha. |
-| Costs and rebalance frequency | Faster trading was cost-sensitive; monthly rebalancing produced the most credible implementation profile. | Test robustness of the slower profile rather than add model complexity. |
-| Subperiod and exposure checks | The original monthly result was positive but uneven, with concentration and equal-weight concerns. | The result required broader-universe and neutralization tests. |
-| Broader universe at 10 bps | The selected model was negative; equal weight and simple momentum were stronger. | The original result did not generalize cleanly. |
-| Group-neutral construction at 10 bps | The selected model became positive, but remained below equal weight. | Neutralization helped diagnostically, not enough to support a broad alpha claim. |
+The monthly result was concentrated in the earlier sample: 2024 Sharpe 1.761 versus 2025 Sharpe 0.107; first-half Sharpe 1.966 versus second-half Sharpe 0.015.
 
-## Decision
+## Exposure and decision gate
 
-- **Reject:** a general tradable-alpha claim for the current OHLCV-only feature set.
-- **Keep:** the research workflow and negative Stage 8 result as evidence of disciplined falsification.
-- **Next gate:** stronger point-in-time data, cleaner exposure controls, or a genuinely new economic mechanism.
+At 10 bps, the broader model had beta 0.758 and correlation 0.535 to equal weight. Mega-cap technology accounted for 30.03% average absolute group weight. Group neutralization reduced annualized return from 22.43% to 9.88%.
 
-## Limitations
+- **Do not claim:** robust, general, production-ready alpha.
+- **Keep investigating only if:** a fresh holdout, stronger point-in-time data, and cleaner factor/industry controls confirm the signal.
+- **Approval status:** pending explicit human review; no durable finding is recorded yet.
 
-- Public OHLCV is not an institutional point-in-time database.
-- The universe is hand-defined and not survivorship-free.
-- Group labels are a coarse proxy, not a full risk model.
-- Costs omit market impact, borrow, and capacity constraints.
-- Portfolio construction is diagnostic rather than production-grade.
-- Exact Stage 8 metric tables from the original run were not committed.
+## Evidence boundary and limitations
+
+- Frozen source: `real_public_ohlcv`, 30,150 rows and 15 primary-universe tickers; all 61 Stage 8 requested tickers were available.
+- Public OHLCV is not an institutional point-in-time database; the hand-defined universe is not survivorship-free.
+- Group labels are coarse proxies rather than a complete risk model.
+- Costs omit market impact, borrow, and capacity; portfolio construction is diagnostic.
+- Rebalance-frequency and neutralization comparisons are in-sample robustness diagnostics, not independent confirmation.
+- Every displayed number is derived from the committed evidence snapshot under `results/evidence/` and verified against `SHA256SUMS`.

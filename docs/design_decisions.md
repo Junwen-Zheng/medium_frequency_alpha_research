@@ -16,18 +16,22 @@ human approval. This makes ownership and provenance visible to a reviewer.
 
 ## human-gated-results
 
-Exploratory output is not automatically a result. Promotion requires explicit human
-approval. The trade-off is an extra review step; the benefit is a curated research
-record rather than a dump of every run.
+Exploratory output is not automatically a result. A draft pull request may commit a
+checksummed evidence snapshot and a report clearly labelled pending human approval so the
+human can review exact figures. Promotion to a durable finding still requires explicit
+human approval and a dated `key_notes.md` entry. The trade-off is an extra review step;
+the benefit is a curated record rather than a dump of every run.
 
 ## results-committed-html
 
-A kept result is committed as self-contained HTML under the project's `results/`.
-Reviewers can clone the repository and inspect findings immediately with no environment,
-data download, or execution. The HTML remains regenerable from committed source and
-project helpers. Self-contained does not mean exhaustive: the report should optimize for
-reviewer scan time, using key plots, statistics, and tables plus short reasoning and
-conclusions. Full configs and long methodology stay in linked committed project files.
+A reviewer artifact is committed as self-contained HTML under the project's `results/`.
+Reviewers can clone the repository and inspect the evidence immediately with no
+environment, data download, or execution. Before approval, the HTML must be clearly
+labelled pending and generated from a checksummed real-data snapshot. After explicit human
+approval, it may be recorded as a kept result in `key_notes.md`. Self-contained does not
+mean exhaustive: optimize for scan time with key plots, statistics, tables, short
+reasoning, limitations, and the decision. Full configs and long methodology stay in
+linked committed project files.
 
 ## config-is-data
 
