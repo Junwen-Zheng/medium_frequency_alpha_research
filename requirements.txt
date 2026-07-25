@@ -6,3 +6,5 @@ matplotlib>=3.7
 yfinance>=0.2.40
 torch>=2.0
 pytest>=7.0
+tabulate>=0.9
+pyarrow>=14.0

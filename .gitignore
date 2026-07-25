@@ -1,16 +1,22 @@
+# Local environments, secrets, and Python caches
+.env
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .ipynb_checkpoints/
 .pytest_cache/
+
+# Large or regenerable data
 data/*.parquet
-outputs/*.parquet
-outputs/*.csv
-outputs/*.json
+
+# Exploratory outputs are disposable; keep only the directory marker
+outputs/*
+!outputs/.gitkeep
 reports/generated_*.md
+
+# Project-local scratch and cache areas
+projects/*/scratch/
+projects/*/cache/
 
 # Local backup folders
 backup_before_stage1_*/
-.pytest_cache/
-__pycache__/
-*.pyc

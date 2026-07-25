@@ -1,0 +1,2 @@
+n_folds,mean_selected_test_rank_ic,median_selected_test_rank_ic,worst_selected_test_rank_ic,best_selected_test_rank_ic,mean_selected_test_ir,positive_test_folds,positive_test_fold_rate,selected_model_counts,selected_model_switches,validation_test_rank_ic_correlation,selected_model_best_or_tied_folds,selected_model_best_or_tied_rate
+4,0.009499348919390712,0.025440897435275254,-0.0827566964285714,0.06987229723558375,0.42068497646531483,3,0.75,random_forest:3; ridge:1,2,-0.9998593631553809,1,0.25
